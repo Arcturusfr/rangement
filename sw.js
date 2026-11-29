@@ -1,12 +1,12 @@
 /*
   sw.js — Application « Rangement »
-  Version : V023b
-  Horodatage : 2026-11-27 01:20 (heure de Paris)
-  Résumé : version V023b.
+  Version : V024
+  Horodatage : 2026-11-28 10:30 (heure de Paris)
+  Résumé : version V024.
 */
 'use strict';
 
-var VERSION = 'V023b';                       // doit être identique à js/config.js (vérifié par les tests)
+var VERSION = 'V024';                       // doit être identique à js/config.js (vérifié par les tests)
 var CACHE_PREFIX = 'rangement-';
 var CACHE = CACHE_PREFIX + VERSION;
 
@@ -19,6 +19,7 @@ var FILES = [
   'css/layout.css',
   'css/components.css',
   'css/furniture.css',
+  'css/openings.css',
   'js/config.js',
   'js/core/events.js',
   'js/core/ids.js',
@@ -31,6 +32,7 @@ var FILES = [
   'js/features/search.js',
   'js/features/backup.js',
   'js/features/furniture.js',
+  'js/features/openings.js',
   'js/ui/dom.js',
   'js/ui/icons.js',
   'js/ui/router.js',
@@ -51,6 +53,7 @@ var FILES = [
   'js/ui/views/search.js',
   'js/ui/views/searchbar.js',
   'js/ui/views/settings.js',
+  'js/ui/views/openings.js',
   'js/ui/views/furniture.js',
   'js/ui/views/location.js',
   'js/pwa.js',

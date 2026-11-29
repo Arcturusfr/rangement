@@ -1,8 +1,8 @@
 /*
   js/features/furniture.js — Application « Rangement »
-  Version : V023a
-  Horodatage : 2026-11-27 00:50 (heure de Paris)
-  Résumé : V023a : pieds « très grands » ('tres-grands') ; get().feet = false | 'petits' | 'grands' | 'tres-grands'.
+  Version : V024
+  Horodatage : 2026-11-28 10:30 (heure de Paris)
+  Résumé : V024 : un changement de grille est refusé si des ouvertures se retrouveraient hors de la grille.
 */
 (function () {
   'use strict';
@@ -22,6 +22,7 @@
   var ABS = { cols: 12, rows: 30, band: 10 };      // bornes acceptées en lecture (une grille agrandie automatiquement reste lisible)
   var PLAN_ABS = { cols: 40, rows: 60, band: 0 };
   var GRID_REFUSED = 'Des emplacements occupent les cases à supprimer : déplacez-les d\u2019abord.';
+  var OPENINGS_REFUSED = 'Des ouvertures (portes, passages) se trouvent sur les bords à supprimer : supprimez-les d\u2019abord.';
 
   function fail(error) { return { ok: false, error: error }; }
 
@@ -234,7 +235,9 @@
     if (patch.top !== undefined && !isPlanLike(id)) { p.T = patch.top; }
     if (patch.bottom !== undefined && !isPlanLike(id)) { p.B = patch.bottom; }
     if (p.C < 1 || p.L < 1 || p.T < 0 || p.B < 0 || p.C > absFor(id).cols || p.L > absFor(id).rows) { return fail('Valeur de grille invalide.'); }
-    return check(p) ? fail(GRID_REFUSED) : commit(id, p);
+    if (check(p)) { return fail(GRID_REFUSED); }
+    if (R.features.openings && R.features.openings.outside(id, p.C, p.L)) { return fail(OPENINGS_REFUSED); }
+    return commit(id, p);
   }
 
   // Enregistre la disposition actuelle (places automatiques comprises) : plus rien ne bouge ensuite quand on ajoute un emplacement à une place choisie.

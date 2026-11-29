@@ -1,8 +1,8 @@
 /*
   js/ui/views/furniture.js — Application « Rangement »
-  Version : V023b
-  Horodatage : 2026-11-27 01:20 (heure de Paris)
-  Résumé : V023b : un meuble dont les proportions ne sont pas « Haut » tient entièrement dans l'écran (corps aplati si besoin, jusqu'à 40 px par ligne avec de grands pieds).
+  Version : V024
+  Horodatage : 2026-11-28 10:30 (heure de Paris)
+  Résumé : V024 : mode « Ouvertures » du plan (traits tactiles, panneau de réglage, dessin des ouvertures).
 */
 (function () {
   'use strict';
@@ -23,7 +23,15 @@
   var editing = false;    // réglages de disposition affichés
   var selected = null;    // emplacement sélectionné (mode ajustement)
   var message = null;     // refus à afficher une fois
+  var openMode = false;   // V024 : mode « Ouvertures » (portes, passages) du plan en modification
+  var selOpening = null;  // V024 : ouverture sélectionnée
   var uid = 0;
+  var OPENINGS_HELP = [
+    'Touchez un trait entre deux cases (ou le bord du plan) pour y cr\u00e9er une ouverture, ou pour choisir celle \u00e0 modifier.',
+    '\u00ab Passage \u00bb : simple coupure du mur ; \u00ab Porte \u00bb : avec un arc de battant, dessin\u00e9 d\u2019un seul c\u00f4t\u00e9 (c\u00f4t\u00e9 et charni\u00e8re au choix).',
+    'La longueur se r\u00e8gle en nombre entier de cases. \u00ab Reporter\u2026 \u00bb recopie l\u2019ouverture dans la pi\u00e8ce voisine (ou dans le logement), \u00e0 la demande seulement.',
+    'Le bouton \u00ab Ouvertures \u00bb revient \u00e0 la disposition des cases.'
+  ];
   var FLAT_ROW = 40;      // hauteur minimale d'une ligne quand le corps d'un meuble à grands pieds est aplati pour tenir à l'écran (px)
   var BOTTOM_EXTRA = 16;  // marge sous le plan (px), identique à --bottom-extra de base.css : la barre des tâches du téléphone masque le bas
 
@@ -47,6 +55,8 @@
     if (next === mode(scope)) { return; }
     editing = false;
     selected = null;
+    openMode = false;
+    selOpening = null;
     R.storage.setAux(viewKey(scope), next);
     R.events.emit('view:changed', {});
   }
@@ -87,6 +97,8 @@
     editing = !!next;
     selected = null;
     message = null;
+    openMode = false;
+    selOpening = null;
     R.events.emit('view:changed', {});
   }
 
@@ -98,6 +110,15 @@
     });
   }
 
+  // Bouton « Ouvertures » (mode modification d'un plan) : bascule entre la disposition des cases et les portes / passages.
+  function openingsButton() {
+    return viewButton({
+      id: 'plan-openings', icon: 'door', label: 'Ouvertures', pressed: openMode,
+      title: openMode ? 'Revenir à la disposition des cases' : 'Placer des portes et des passages',
+      onclick: function () { openMode = !openMode; selOpening = null; selected = null; message = null; R.events.emit('view:changed', {}); }
+    });
+  }
+
   // Bouton « ? » (mode modification) : l'explication s'affiche dans une pop-up.
   function helpButton(scope) {
     var what = scope === 'plan' ? 'le plan' : 'la disposition';
@@ -105,7 +126,7 @@
       id: 'plan-help', icon: 'help', label: 'Aide : modifier ' + what, onclick: function () {
         R.ui.components.bubble.toggle({
           anchor: btn, title: 'Modifier ' + what, label: 'Aide', level: 'racine',
-          lines: [
+          lines: openMode ? OPENINGS_HELP : [
             'Touchez une case pour la s\u00e9lectionner, puis d\u00e9placez-la ou changez sa taille avec les deux pav\u00e9s de fl\u00e8ches.',
             'Une case libre (pointill\u00e9s) y place la case s\u00e9lectionn\u00e9e.',
             'Un appui long sur une case ouvre son menu ; \u00ab Grille\u2026 \u00bb r\u00e8gle les colonnes et les lignes.',
@@ -277,7 +298,7 @@
     }
     var node = el('div', { class: 'furn-cell' + (isSel ? ' is-selected' : ''), 'data-level': R.models.levelOf(kidDepth), title: k.name + ' \u2014 ' + plural(n.items, 'objet', 'objets') }, parts);
     R.ui.components.longpress.attach(node, {
-      onShort: function () { if (editing) { selected = k.id; redraw(); } else { R.ui.router.navigate(k.id); } },
+      onShort: function () { if (editing) { if (openMode) { return; } selected = k.id; redraw(); } else { R.ui.router.navigate(k.id); } },
       onLong: function () { openCellMenu(node, open, k); }
     });
     place(node, c);
@@ -406,12 +427,13 @@
     var planLike = atRoot || depth === 0;      // logement ou pièce : dessinés comme un plan
     var lay = F.layout(shownId);
     var g = F.get(shownId);
-    var sel = editing ? lay.cells.filter(function (c) { return c.id === selected; })[0] : null;
+    var opnOn = editing && openMode && planLike;      // V024 : mode « Ouvertures »
+    var sel = (editing && !opnOn) ? lay.cells.filter(function (c) { return c.id === selected; })[0] : null;
     var kidsCount = lay.cells.length;
 
 
     var bar = [];
-    if (editing && !sel) {
+    if (editing && !sel && !opnOn) {
       bar.push(el('button', { class: 'button button--secondary', type: 'button', onclick: function () { openGrid(shownId); } }, ['Grille\u2026']));
       bar.push(el('button', { class: 'button', type: 'button', id: 'plan-done', onclick: function () { endEditing(); } }, ['Terminer']));
     }
@@ -489,6 +511,14 @@
     }
     var frameNode = el('div', { class: 'furn-frame' + (planLike ? ' furn-frame--plan' : '') }, frame);
     wrap.appendChild(frameNode);
+    wrap.setAttribute('data-opn', opnOn ? 'true' : 'false');
+    var opnCfg = {
+      id: shownId, active: opnOn, selected: opnOn ? selOpening : null,
+      select: function (id) { selOpening = id; R.events.emit('view:changed', {}); },
+      fail: function (msg) { message = msg; R.events.emit('view:changed', {}); },
+      end: endEditing
+    };
+    if (planLike) { R.ui.views.openings.attach(wrap, body, opnCfg); }
     if (wrap._legsRo) { wrap._legsRo.disconnect(); wrap._legsRo = null; }
     if ((g.feet === 'grands' || g.feet === 'tres-grands') && window.ResizeObserver) {      // le cadre change de taille (écran, volet) : les pieds suivent
       wrap._legsRo = new window.ResizeObserver(function () { fitLegs(wrap); });
@@ -511,6 +541,7 @@
       }
     });
     if (sel) { wrap.appendChild(selectionPanel(sel, lay, redraw, planLike, shownId)); }
+    if (opnOn) { wrap.appendChild(R.ui.views.openings.panel(opnCfg)); }
     if (!kidsCount && !editing) {
       wrap.appendChild(el('p', { class: 'hint furn-empty-hint' }, [atRoot ? 'Aucune pièce : appui long dans le plan pour en créer une.' : 'Aucun sous-emplacement : appui long dans le plan pour en créer un ; les objets sont rangés directement ici.']));
     }
@@ -545,7 +576,7 @@
   function createPlan(id) { return create(id || R.features.furniture.ROOT); }
 
   // Un changement d'écran referme le placement et oublie le niveau inférieur ouvert (ils ne doivent pas suivre d'un meuble ou d'un plan à l'autre).
-  R.events.on('route:changed', function () { editing = false; selected = null; message = null; });
+  R.events.on('route:changed', function () { editing = false; selected = null; message = null; openMode = false; selOpening = null; });
 
-  R.ns('ui.views').furniture = { create: create, createPlan: createPlan, switcher: switcher, zoomButton: zoomButton, editButton: editButton, helpButton: helpButton, openGrid: openGrid, isEditing: function () { return editing; }, mode: mode, setMode: setMode };
+  R.ns('ui.views').furniture = { create: create, createPlan: createPlan, switcher: switcher, zoomButton: zoomButton, editButton: editButton, helpButton: helpButton, openingsButton: openingsButton, isOpeningMode: function () { return editing && openMode; }, openGrid: openGrid, isEditing: function () { return editing; }, mode: mode, setMode: setMode };
 })();

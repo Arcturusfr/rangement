@@ -1,8 +1,8 @@
 /*
   js/ui/views/location.js — Application « Rangement »
-  Version : V022
-  Horodatage : 2026-11-25 22:05 (heure de Paris)
-  Résumé : V022 : pictogrammes devant les commandes du menu « Actions ».
+  Version : V024
+  Horodatage : 2026-11-28 10:30 (heure de Paris)
+  Résumé : V024 : bouton « Ouvertures » en modification d'un plan ; nombre d'ouvertures dans l'info-bulle.
 */
 (function () {
   'use strict';
@@ -90,6 +90,8 @@
       lines.push('Niveau 0 \u2014 le logement');
       lines.push(rooms ? plural(rooms, 'pièce', 'pièces') + ' (niveau 1)' : 'Aucune pièce');
       lines.push('Au total : ' + plural(R.store.locations().length, 'emplacement', 'emplacements') + ' et ' + plural(R.store.items().length, 'objet', 'objets'));
+      var rootOps = R.features.openings ? R.features.openings.list(R.features.furniture.ROOT).length : 0;
+      if (rootOps) { lines.push(plural(rootOps, 'ouverture', 'ouvertures') + ' (portes, passages) dans le plan'); }
       return lines;
     }
     var subs = R.store.childLocations(loc.id).length;
@@ -101,6 +103,8 @@
     if (total.locations > subs || total.items > R.store.itemsIn(loc.id).length) {
       lines.push('Contenu total : ' + plural(total.locations, 'emplacement', 'emplacements') + ' et ' + plural(total.items, 'objet', 'objets') + ' (tous niveaux)');
     }
+    var roomOps = (depth === 0 && R.features.openings) ? R.features.openings.list(loc.id).length : 0;
+    if (roomOps) { lines.push(plural(roomOps, 'ouverture', 'ouvertures') + ' (portes, passages) dans le plan'); }
     if (loc.note) { lines.push('Note : ' + loc.note); }
     return lines;
   }
@@ -179,6 +183,7 @@
     if (planGraphic) { views.push(V.zoomButton()); }
     if (anyGraphic) { views.push(V.editButton(planScope ? 'plan' : 'furniture')); }
     if (anyGraphic && V.isEditing()) { views.push(V.helpButton(planScope ? 'plan' : 'furniture')); }
+    if (planGraphic && V.isEditing()) { views.push(V.openingsButton()); }
     var bar = R.ui.components.detailbar.create({
       ref: loc ? { type: 'location', id: loc.id } : { type: 'root' },
       path: loc ? R.store.pathOf(id) : [],

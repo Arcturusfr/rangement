@@ -1,14 +1,14 @@
 <!--
   ARCHITECTURE.md — Application « Rangement »
-  Version : V023b
-  Horodatage : 2026-11-27 01:20 (heure de Paris)
-  Résumé : V023b (jalon 14) : un meuble dont les proportions ne sont pas « Haut » tient entièrement à l'écran (corps aplati si besoin) ; pieds Sans / Petits / Grands / Très grands. V022 / V022a validées.
+  Version : V024
+  Horodatage : 2026-11-28 10:30 (heure de Paris)
+  Résumé : V024 (jalon 15) : ouvertures (passages, portes ; fenêtres et coulissantes prévues dans les données) sur les plans du logement et des pièces, avec report proportionnel à la demande. V023 / V023a / V023b validées.
 -->
 
-# ARCHITECTURE — Rangement `V023b`
+# ARCHITECTURE — Rangement `V024`
 
-> Dernière mise à jour : 27/11/2026 01:20 (Paris) — **V023b** (jalon 14 : pieds « petits / grands / très grands » ; **V022 et V022a validées**)
-> Statut : **jalon 14 livré (V023)** : liste « Pieds » = Sans / Petits / Grands / Très grands ; grands pieds = moitié de la hauteur totale (pieds compris, donc pieds = cadre), très grands = 75 % ; la bande « Dessous » se place entre les pieds. Jalon 13 (V022) : plus de carré de surbrillance au toucher sur les boutons ; boutons du détail (écran déplié) réunis dans **un seul conteneur** à fin filet transparent ; flèches de niveau **circulaires** ; bouton réduire / élargir le volet **bleu #043BB2** et aussi haut que « Logement » ; nouvelle icône « Actions » (éclair dans un carré) ; **pictogrammes devant les commandes des menus** ; marge de 16 px de plus sous le contenu (barre des tâches du téléphone). Jalons 1 à 12 livrés et validés.
+> Dernière mise à jour : 28/11/2026 10:30 (Paris) — **V024** (jalon 15 : ouvertures ; **V023 / V023a / V023b validées**)
+> Statut : **jalon 15 livré (V024)** : portes et passages entre cases contiguës, dessinés sur le plan du logement et sur les plans des pièces (coupure du contour + arc de battant facultatif d'un seul côté), mode « Ouvertures » du plan en modification, report logement ↔ pièce à la demande. *Précédemment :* **jalon 14 livré (V023)** : liste « Pieds » = Sans / Petits / Grands / Très grands ; grands pieds = moitié de la hauteur totale (pieds compris, donc pieds = cadre), très grands = 75 % ; la bande « Dessous » se place entre les pieds. Jalon 13 (V022) : plus de carré de surbrillance au toucher sur les boutons ; boutons du détail (écran déplié) réunis dans **un seul conteneur** à fin filet transparent ; flèches de niveau **circulaires** ; bouton réduire / élargir le volet **bleu #043BB2** et aussi haut que « Logement » ; nouvelle icône « Actions » (éclair dans un carré) ; **pictogrammes devant les commandes des menus** ; marge de 16 px de plus sous le contenu (barre des tâches du téléphone). Jalons 1 à 12 livrés et validés.
 
 ## 1. Principes directeurs
 
@@ -46,6 +46,7 @@
 │   ├── test_jalon9_3.py       Tests Playwright/Chromium : ℹ️ et info-bulle, libellé de catégorie tronqué + chevron, menu déroulant « Actions », Liste / Plan dans l'en-tête figé
 │   ├── test_jalon9_3bis.py    Tests Playwright/Chromium (V017) : bandeau de niveau = « Ouvrir », bandeau masqué sur les cases étroites, Vue graphique à tous les niveaux
 │   ├── test_jalon9_4.py       Tests Playwright/Chromium (V018) : plan en vue d'accueil, boutons flottants Liste / Plan et Agrandir, arborescence à trois états
+│   ├── test_jalon15.py        Tests Playwright/Chromium (V024) : modèle des ouvertures, API, dessin (coupure, arc, fenêtre), mode « Ouvertures », ouvertures d'une pièce, report logement ↔ pièce (proportionnel), sauvegarde, écran replié
 │   ├── test_jalon14.py        Tests Playwright/Chromium (V023) : pieds Sans / Petits / Grands / Très grands, migration de l'ancienne valeur « avec », bande « Dessous » entre les grands pieds, ajout d'emplacements et d'objets, redimensionnement
 │   ├── test_jalon13.py        Tests Playwright/Chromium (V022) : focus, conteneur unique des boutons du détail, flèches circulaires, bouton du volet, icône « Actions », pictogrammes des menus, marge sous le plan
 │   ├── test_jalon12.py        Tests Playwright/Chromium (V021) : boutons de l'en-tête transparents / inversés, pictogramme arborescence, « Actions » en pictogramme, largeur du volet, pictogrammes élargir / réduire
@@ -57,6 +58,7 @@
 │   ├── base.css               Variables (couleurs, espacements), reset, typographie
 │   ├── layout.css             Mise en page : 1 volet / 2 volets, en-tête, navigation
 │   ├── components.css         Boutons, listes, formulaires, fil d'Ariane, dialogues
+│   ├── openings.css           Ouvertures : couche SVG des plans (coupure, vantail, arc, vitrage), traits tactiles et panneau du mode « Ouvertures »
 │   └── furniture.css          Vue graphique d'un meuble, cases et cases libres, nombre d'objets de l'arborescence ; menu contextuel (`.ctx-*`)
 └── js/
     ├── config.js              Crée `window.Rangement` ; version, constantes, clé de stockage
@@ -72,6 +74,7 @@
     │   ├── items.js           Créer/modifier/déplacer/supprimer des objets (quantité, mots-clés, note)
     │   ├── search.js          Recherche d'objets et d'emplacements (nom, mots-clés, note, chemin), classée par pertinence
     │   ├── furniture.js       Grille d'un meuble **ou du plan du logement** (colonnes, lignes, bandes dessus / dessous pour un meuble, proportions, pieds `false` | `'petits'` | `'grands'` | `'tres-grands'`) et place de chaque sous-emplacement / pièce en cases (`geometry`) ; identifiant spécial `ROOT` = le logement ; `isPlanLike(id)` = le logement ou une pièce (cases carrées, une seule zone) ; `hasGraphic(id)` = Vue graphique proposée (un meuble, ou tout niveau plus bas qui a des sous-emplacements)
+    │   ├── openings.js        Ouvertures (portes, passages, fenêtres) d'un plan : créer / modifier / supprimer, une seule par côté de case, report proportionnel logement ↔ pièce (`reportPlan`, `report`, `reportAll`)
     │   └── backup.js          Export / import JSON, copie de sécurité avant import (annulable), suivi de la dernière sauvegarde
     ├── ui/
     │   ├── dom.js             Aides de construction du DOM (texte toujours échappé)
@@ -95,6 +98,7 @@
     │       ├── location.js    Volet principal : contenu d'un emplacement + barre d'actions ; affiche aussi la fiche d'un objet
     │       ├── item.js        Fiche d'un objet (emplacement, quantité, mots-clés, note, actions)
     │       ├── furniture.js   Vue graphique d'un meuble ou d'un niveau plus bas sur grille (cases, bandes, sélection ; le bandeau de niveau d'une case ouvre l'emplacement) et du plan du logement ou d'une pièce (`createPlan(id)`, ajusté à l'écran par `fit()`) ; commutateurs Liste / Vue graphique (meubles) et Liste / Plan (logement)
+    │       ├── openings.js    Dessin des ouvertures par-dessus un plan (SVG mesuré sur la grille), traits tactiles du mode « Ouvertures » et panneau de réglage (type, côté de l'arc, charnière, longueur, report)
     │       ├── searchbar.js   Champ de recherche permanent sous l'en-tête (synchronisé avec la route)
     │       ├── search.js      Résultats de recherche : objets puis emplacements, avec chemin complet
     │       └── settings.js    Écran Réglages (`#/r`) : export, import, annulation d'import, application hors ligne (mise à jour, cache, installation), à propos
@@ -148,6 +152,22 @@ Le logement est une **arborescence d'emplacements** de profondeur libre, dans la
 
 `schemaVersion` permet de migrer les données si le modèle évolue. Un fichier de sauvegarde exporté a la même forme, avec en plus `exportedAt` (date ISO de l'export).
 
+### 3.5 Ouverture (V024)
+
+Une ouverture est un **segment sur le bord de cases** de la grille d'un plan (logement ou pièce), stocké dans `plan.openings` (logement) ou `geometry.openings` (pièce). `schemaVersion` reste 1 ; une sauvegarde sans ouverture est inchangée (la clé n'existe que s'il y en a).
+
+| Champ | Type | Description |
+|---|---|---|
+| `id` | string | Identifiant (`opn_…`) |
+| `o` | `'h'` \| `'v'` | `'h'` : trait horizontal « row » (0 = bord haut, jusqu'à `L` = bord bas) ; `'v'` : trait vertical « col » (0 = bord gauche, jusqu'à `C`) |
+| `row`, `col` | entiers | Le trait (`row` pour `'h'`, `col` pour `'v'`) et la case de départ le long du trait (`col` pour `'h'`, `row` pour `'v'`) |
+| `len` | entier ≥ 1 | Nombre de cases (toujours un nombre entier) |
+| `kind` | string | `'porte'` (passage ou porte), `'fenetre'`, `'coulissante'` — seuls passage / porte sont proposés dans l'interface en V024 |
+| `swing` | `null` \| `'a'` \| `'b'` | Arc de battant (porte seulement) : `null` = passage sans porte ; `'a'` = côté haut / gauche, `'b'` = côté bas / droit |
+| `hinge` | `'start'` \| `'end'` | Charnière à gauche / en haut (`start`) ou à droite / en bas (`end`) |
+
+Règles : une seule ouverture par côté de case (deux ouvertures ne se chevauchent pas : `models.cleanOpenings` écarte les doublons à la lecture) ; l'arc n'est dessiné que d'un côté du trait ; les coordonnées sont celles de la grille (la disposition est **figée** à la création : `furniture.pin`).
+
 ### 3.4 Exemples de validation du modèle
 
 | Besoin exprimé | Chemin d'emplacement | Objet |
@@ -173,10 +193,10 @@ Les dépendances vont toujours du bas vers le haut ; un fichier ne peut utiliser
 
 1. `js/config.js` (crée `window.Rangement`, l'aide `Rangement.ns('a.b')` et `Rangement.config`)
 2. `js/core/events.js`, `ids.js`, `models.js`, `storage.js`, `store.js`
-3. `js/features/demo.js`, `locations.js`, `items.js`, `search.js`, `backup.js`, `furniture.js`
+3. `js/features/demo.js`, `locations.js`, `items.js`, `search.js`, `backup.js`, `furniture.js`, `openings.js`
 4. `js/ui/dom.js`, `js/ui/icons.js`, `js/ui/router.js`, `js/ui/components/breadcrumb.js`, `list.js`, `form.js`, `dialog.js`, `detailbar.js`, `contextmenu.js`, `bubble.js`, `longpress.js`
 5. `js/ui/layout.js`
-6. `js/ui/views/treerail.js`, `browse.js`, `location-actions.js`, `item-actions.js`, `item.js`, `search.js`, `searchbar.js`, `settings.js`, `furniture.js` (vue), `location.js`
+6. `js/ui/views/treerail.js`, `browse.js`, `location-actions.js`, `item-actions.js`, `item.js`, `search.js`, `searchbar.js`, `settings.js`, `openings.js` (vue), `furniture.js` (vue), `location.js`
 7. `js/pwa.js`
 8. `js/main.js` (dernier : démarre l'application)
 
@@ -233,6 +253,12 @@ Chaque fichier suit le même patron : une fonction auto-exécutée (IIFE) qui li
 | `Rangement.features.locations.create({ …, geometry })` | `geometry` facultatif : place (zone, col, row, w, h) donnée au nouvel emplacement |
 | `Rangement.ui.views.locationActions.openCreate(parentId, spot?)` | `spot` = `{ zone, col, row }` : crée l'emplacement sur cette case libre |
 | `Rangement.ui.views.furniture.editButton(portée) / openGrid(id) / isEditing()` | Bouton « Modifier le plan » (`#plan-edit`, `aria-pressed`) ; boîte de réglage de la grille ; état du mode modification |
+| `Rangement.features.openings.list(id) / find(id, opId) / at(id, 'h' \| 'v', trait, case) / create(id, { o, row \| col, len?, kind?, swing?, hinge? }) / update(id, opId, { kind?, swing?, hinge?, len? }) / remove(id, opId)` | Ouvertures d'un plan (`id` = `furniture.ROOT` ou une pièce). `create` fige d'abord la disposition. Refus en clair : hors grille, déjà occupé, pas de case du côté de l'arc, longueur non entière. Renvoient `{ ok }` ou `{ ok: false, error }` |
+| `Rangement.features.openings.sides(id, op) / describe(id, op) / outside(id, C, L)` | Côtés disponibles pour l'arc ; noms des cases de chaque côté ; vrai si une ouverture sortirait d'une grille `C × L` (utilisé par `furniture.setGrid`, qui refuse alors la réduction) |
+| `Rangement.features.openings.reportPlan(id, opId) / report(id, opId) / reportAllPlan(id) / reportAll(id)` | Report à la demande : du logement vers les pièces voisines (côté conservé, position et longueur recalculées **proportionnellement** le long du côté ; l'arc n'est repris que dans la pièce du côté du battant) ou d'une pièce (ouverture sur son bord) vers le logement. `reportPlan` / `reportAllPlan` prévisualisent (pièces concernées, ouvertures remplacées) |
+| `Rangement.models.cleanOpenings(liste)` | Nettoyage des ouvertures (valeurs par défaut, doublons et chevauchements écartés) ; `cleanPlan` les conserve dans `plan.openings` |
+| `Rangement.ui.views.openings.attach(wrap, body, cfg) / panel(cfg)` | Couche SVG des ouvertures d'un plan (positions mesurées sur la grille, redessinée par `ResizeObserver`) ; panneau de réglage du mode « Ouvertures » |
+| `Rangement.ui.views.furniture.openingsButton() / isOpeningMode()` | Bouton « Ouvertures » (`#plan-openings`) du mode modification ; état du mode |
 | `Rangement.events` | `view:changed`, `store:changed`, `store:error`, `route:changed`, `layout:changed`, `backup:changed`, `pwa:changed` |
 
 Si `localStorage` est indisponible, `storage.js` bascule en mémoire et l'appli affiche un avertissement.
@@ -400,6 +426,16 @@ Si `localStorage` est indisponible, `storage.js` bascule en mémoire et l'appli 
 - **Grands pieds** : zone `.furn-legs` sous le cadre = deux pieds `.furn-foot--tall` (20 px de large, aux deux extrémités) avec, **entre eux**, la bande « Dessous » (`.furn-legs-mid`). Leur hauteur est calculée **sur la hauteur totale, pieds compris** : « Grands » = moitié de la hauteur totale, donc **pieds = hauteur du cadre** (× 1) ; « Très grands » = **75 %** de la hauteur totale, donc **3 × la hauteur du cadre** (`min-height` posée par `fitLegs()`, facteur lu dans `data-feet` dans `views/furniture.js`, recalculée à l'affichage, au redimensionnement — `ResizeObserver` sur le cadre et `refitAll()` — et à chaque redessin) ; elle grandit si la bande « Dessous » est plus haute. Création d'emplacements et d'objets toujours possible : cases libres de la bande (appui long, y compris dans le vide entre les pieds : case libre la plus proche), cases libres du plateau, menu « Actions ». Les emplacements placés dans la bande (`zone: 'bottom'`) s'y dessinent, appui long et cases libres compris. `fit()` (plans) n'est pas concerné : seuls les meubles ont des pieds.
 - **Meubles entièrement visibles (V023b)** : un meuble dont les proportions ne sont **pas « Haut »** (Carré, Large, Très large) tient **entièrement dans l'écran**, bandes et pieds compris (`fitFurn()` dans `views/furniture.js`, appelée avec `fit()` / `fitLegs()` à l'affichage, au redimensionnement et quand l'en-tête figé change de hauteur). Le corps est **aplati** si besoin : jamais sous 64 px par ligne (`ROW_MIN`), sauf avec de **grands pieds** (tables) où il peut descendre à **40 px par ligne** (`FLAT_ROW`) ; sous 60 px par ligne la classe `.furn-flat` met le nom et le nombre d'objets sur une seule ligne. Les proportions des pieds sont conservées (× 1 ou × 3 du corps aplati). Si même le minimum ne tient pas (beaucoup de lignes, petit écran), la page défile comme avant. « Haut » est inchangé (hauteur = largeur / 0,7, défilement possible). Repère de test : `data-furn-fit` sur le cadre.
 
+### Règles du jalon 15 (V024)
+
+- **Ouvertures** : portes / passages entre deux cases contiguës, sur le plan du logement (entre pièces, ou vers l'extérieur) et sur le plan d'une pièce. Purement **visuelles** (repères), sans effet sur la navigation. Une ouverture couvre un **nombre entier de cases**, une seule par côté de case. Les **fenêtres** et **portes coulissantes** sont prévues dans les données (`kind`) et déjà dessinées (deux traits de vitrage ; deux vantaux décalés), mais pas encore proposées dans l'interface.
+- **Dessin** : couche SVG (`.opn-layer`) placée dans le cadre du plan, dont les positions sont **mesurées** sur la grille (`getComputedStyle(...).gridTemplateColumns`), donc exactes quelle que soit la taille d'affichage ; redessinée à chaque changement de taille de la grille (`ResizeObserver`). L'ouverture est une **coupure du contour** (rectangle de la couleur du fond posé sur le trait des deux cases, ou sur le cadre pour un bord extérieur) avec deux petits montants ; chaque bout est retiré de 6 px pour que le mur reste visible aux angles. Une porte ajoute un **vantail ouvert à 90°** et un **arc de battant** (quart de cercle pointillé) **d'un seul côté** du trait, charnière au début ou à la fin ; un passage n'a que la coupure.
+- **Mode « Ouvertures »** : bouton `#plan-openings` du groupe des commandes, visible en mode « Modifier le plan » d'un plan (logement ou pièce). Il remplace la sélection des cases par des **traits tactiles** (30 px d'épaisseur, repérés par des pointillés) : un appui sur un trait libre **crée un passage d'une case** et le sélectionne, un appui sur une ouverture existante la sélectionne. Un **panneau** fixé en bas règle l'ouverture : Passage / Porte, côté de l'arc (inversion, seulement s'il y a une case de chaque côté), charnière, longueur (+ / −, refus au bord de la grille ou contre une autre ouverture), report, suppression ; « Terminer » ferme la modification. Un bord extérieur n'a d'arc que vers l'intérieur. Les cases sont inertes pendant le mode ; il se referme par le même bouton, « Terminer » ou un changement d'écran.
+- **Report logement ↔ pièce (à la demande seulement)** : bouton « Reporter dans les pièces… » (logement) ou « Reporter dans le logement… » (pièce), avec confirmation qui nomme les pièces concernées et le nombre d'ouvertures remplacées ; « Tout reporter… » pour toutes les ouvertures du plan. Le **côté** (haut, bas, gauche, droite) est conservé ; la **position et la longueur** sont recalculées **proportionnellement** le long du côté de la pièce (une pièce de 2 cases de haut dont la 2ᵉ ligne porte la porte la reporte sur la 2ᵉ moitié de son propre plan, quelle que soit l'échelle de sa grille). L'arc n'est repris que dans la pièce du côté du battant (l'autre pièce reçoit un passage sans arc), la charnière est conservée. Une ouverture du logement qui longe un mur intérieur d'une même pièce n'est pas reportée ; depuis une pièce, seules les ouvertures de son **bord** le sont. Les ouvertures déjà présentes aux mêmes cases du plan d'arrivée sont remplacées ; la disposition du plan d'arrivée est figée par le report. Aucune synchronisation automatique, aucun lien mémorisé entre les deux niveaux.
+- **Grille** : réduire la grille d'un plan est refusé tant que des ouvertures se trouvent sur les bords supprimés ; la création d'une ouverture fige la disposition du plan (colonnes, lignes, places des cases).
+- **Sauvegarde** : `plan.openings` et `geometry.openings` sont repris par l'export, l'import (nettoyés à la lecture) et l'annulation d'import ; une sauvegarde sans ouverture a la même forme qu'avant.
+- **Info-bulle ℹ️** du logement et des pièces : nombre d'ouvertures (si > 0). Nouveau pictogramme `door`.
+
 ### 5.1 Diagnostic de démarrage
 
 Un petit script **en ligne** dans `index.html` (donc indépendant des fichiers `.js`) affiche à l'écran, dans un bandeau rouge, tout fichier introuvable et toute erreur JavaScript. Au démarrage, `main.js` vérifie en plus que chaque module attendu est présent et nomme le fichier manquant (tableau `REQUIRED`). Quand un fichier est ajouté à l'application, il faut l'ajouter à ce tableau (c'est fait pour `icons.js`, `longpress.js`, `locations.js`, `form.js`, `dialog.js`, `location-actions.js`, `items.js`, `item-actions.js`, `item.js`, `search.js` (fonction et vue), `searchbar.js`, `backup.js`, `settings.js`, `pwa.js`, `detailbar.js`, `contextmenu.js`, `bubble.js`, `treerail.js` et `furniture.js` (fonction et vue)).
@@ -470,3 +506,4 @@ Le service worker est une source classique de bugs (ancienne version qui reste e
 | V023 | 27/11/2026 00:35 | Jalon 14 : V022 / V022a validées ; pieds des meubles « Sans / Petits / Grands » (grands = moitié de la hauteur, bande « Dessous » entre les pieds), ancienne valeur « avec » lue comme « petits » |
 | V023a | 27/11/2026 00:50 | Correctif jalon 14 : grands pieds = hauteur du cadre (moitié de la hauteur totale, pieds compris) ; nouveau choix « Très grands » (75 %) |
 | V023b | 27/11/2026 01:20 | Correctif jalon 14 : les meubles dont les proportions ne sont pas « Haut » tiennent entièrement à l'écran (corps aplati si besoin, jusqu'à 40 px par ligne avec de grands pieds) |
+| V024 | 28/11/2026 10:30 | Jalon 15 : V023 / V023a / V023b validées ; ouvertures (passages, portes) sur les plans du logement et des pièces, mode « Ouvertures », arc de battant facultatif, report proportionnel logement ↔ pièce à la demande (`css/openings.css`, `features/openings.js`, `ui/views/openings.js`) |

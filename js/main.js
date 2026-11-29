@@ -1,8 +1,8 @@
 /*
   js/main.js — Application « Rangement »
-  Version : V020
-  Horodatage : 2026-11-20 22:57 (heure de Paris)
-  Résumé : V020 : « Réglages » en pictogramme seul (nom accessible conservé).
+  Version : V024
+  Horodatage : 2026-11-28 10:30 (heure de Paris)
+  Résumé : V024 : modules des ouvertures déclarés.
 */
 (function () {
   'use strict';
@@ -22,6 +22,7 @@
     ['features.search', 'js/features/search.js'],
     ['features.backup', 'js/features/backup.js'],
     ['features.furniture', 'js/features/furniture.js'],
+    ['features.openings', 'js/features/openings.js'],
     ['ui.dom', 'js/ui/dom.js'],
     ['ui.icons', 'js/ui/icons.js'],
     ['ui.router', 'js/ui/router.js'],
@@ -42,6 +43,7 @@
     ['ui.views.search', 'js/ui/views/search.js'],
     ['ui.views.searchbar', 'js/ui/views/searchbar.js'],
     ['ui.views.settings', 'js/ui/views/settings.js'],
+    ['ui.views.openings', 'js/ui/views/openings.js'],
     ['ui.views.furniture', 'js/ui/views/furniture.js'],
     ['ui.views.location', 'js/ui/views/location.js'],
     ['pwa', 'js/pwa.js']

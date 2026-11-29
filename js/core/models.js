@@ -1,8 +1,8 @@
 /*
   js/core/models.js — Application « Rangement »
-  Version : V013
-  Horodatage : 2026-11-01 12:00 (heure de Paris)
-  Résumé : cleanPlan (plan du logement : colonnes et lignes de la grille).
+  Version : V024
+  Horodatage : 2026-11-28 10:30 (heure de Paris)
+  Résumé : V024 : cleanOpenings (ouvertures des plans) ; cleanPlan conserve les ouvertures.
 */
 (function () {
   'use strict';
@@ -77,12 +77,56 @@
     };
   }
 
-  // Plan du logement : { cols, rows } (entiers positifs) ou null. Tout le reste est ignoré.
+  // Ouvertures (portes, passages, fenêtres) d'un plan : segments sur les bords de la grille.
+  // { id, o: 'h' | 'v', row, col, len, kind, swing, hinge }
+  //  - 'h' : trait horizontal « row » (0 = bord haut) ; la case de départ est « col » ; 'v' : trait vertical « col » (0 = bord gauche), case de départ « row » ;
+  //  - len : nombre de cases (entier) ; kind : 'porte' | 'fenetre' | 'coulissante' ;
+  //  - swing : arc de battant (porte seulement) : null (passage sans porte), 'a' (côté haut / gauche), 'b' (côté bas / droit) ;
+  //  - hinge : 'start' (charnière à gauche / en haut) ou 'end'.
+  // Une seule ouverture par côté de case : toute ouverture qui en chevauche une autre (déjà retenue) est ignorée.
+  var OPENING_KINDS = ['porte', 'fenetre', 'coulissante'];
+
+  function cleanOpenings(list) {
+    var out = [];
+    var taken = {};
+    var ids = {};
+    if (!Array.isArray(list)) { return out; }
+    function n(v, min, max) { return (typeof v === 'number' && v === Math.floor(v) && v >= min && v <= max) ? v : null; }
+    list.forEach(function (o) {
+      if (out.length >= 400 || !o || typeof o !== 'object') { return; }
+      if (o.o !== 'h' && o.o !== 'v') { return; }
+      var h = o.o === 'h';
+      var e = n(h ? o.row : o.col, 0, 60);
+      var a = n(h ? o.col : o.row, 0, 60);
+      var len = n(o.len, 1, 60);
+      if (e === null || a === null || len === null) { return; }
+      var keys = [];
+      for (var i = 0; i < len; i++) { keys.push(o.o + ':' + e + ':' + (a + i)); }
+      if (keys.some(function (k) { return taken[k]; })) { return; }
+      keys.forEach(function (k) { taken[k] = true; });
+      var id = (typeof o.id === 'string' && o.id && !ids[o.id]) ? o.id : 'opn_' + o.o + e + '_' + a;
+      ids[id] = true;
+      var kind = OPENING_KINDS.indexOf(o.kind) >= 0 ? o.kind : 'porte';
+      out.push({
+        id: id, o: o.o, row: h ? e : a, col: h ? a : e, len: len, kind: kind,
+        swing: (kind === 'porte' && (o.swing === 'a' || o.swing === 'b')) ? o.swing : null,
+        hinge: o.hinge === 'end' ? 'end' : 'start'
+      });
+    });
+    return out;
+  }
+
+  // Plan du logement : { cols, rows[, openings] } (entiers positifs) ou null. Tout le reste est ignoré.
+  // « openings » n'est présent que s'il y a au moins une ouverture.
   function cleanPlan(plan) {
     if (!plan || typeof plan !== 'object' || Array.isArray(plan)) { return null; }
     function n(v, max) { return (typeof v === 'number' && v === Math.floor(v) && v >= 1 && v <= max) ? v : null; }
     var cols = n(plan.cols, 40), rows = n(plan.rows, 60);
-    return (cols || rows) ? { cols: cols || 0, rows: rows || 0 } : null;
+    var ops = cleanOpenings(plan.openings);
+    if (!(cols || rows || ops.length)) { return null; }
+    var out = { cols: cols || 0, rows: rows || 0 };
+    if (ops.length) { out.openings = ops; }
+    return out;
   }
 
   function emptyData() {
@@ -150,6 +194,8 @@
     newItem: newItem,
     emptyData: emptyData,
     cleanPlan: cleanPlan,
+    cleanOpenings: cleanOpenings,
+    openingKinds: OPENING_KINDS,
     validateData: validateData,
     normalizeText: normalizeText,
     kindLabel: kindLabel,

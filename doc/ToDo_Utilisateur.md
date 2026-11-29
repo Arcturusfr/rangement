@@ -1,16 +1,17 @@
 <!--
   ToDo_Utilisateur.md — Application « Rangement »
-  Version : V023b
-  Horodatage : 2026-11-27 01:20 (heure de Paris)
-  Résumé : V023b (meubles ajustés à l'écran) — fichiers à enregistrer et à tester.
+  Version : V024
+  Horodatage : 2026-11-28 10:30 (heure de Paris)
+  Résumé : V024 (ouvertures) — fichiers à enregistrer et à tester.
 -->
 
-# ToDo Utilisateur — Rangement `V023b`
+# ToDo Utilisateur — Rangement `V024`
 
-> Dernière mise à jour : 27/11/2026 01:20 (Paris) — **V023b**
+> Dernière mise à jour : 28/11/2026 10:30 (Paris) — **V024**
 
 ## Fait
 
+- [x] Tester la V023 / V023a / V023b : validées ; lancer la V024 (ouvertures) et répondre aux questions de cadrage (une ouverture par côté de case, plusieurs cases possibles ; fenêtres et coulissantes à prévoir ; arc de battant facultatif ; ouvertures visuelles ; report à la demande) ; valider le CSS dédié et mes propositions
 - [x] Tester la V023a : aucun bug ; « Très grands » pieds trop grands à l'écran → demander que tout meuble non « Haut » tienne entièrement à l'écran (corps plat acceptable pour les tables)
 - [x] Tester la V023 : emplacements bien visibles entre les pieds (écrans plié et déplié) ; demander la correction de la taille des grands pieds et le choix « Très grands »
 - [x] Tester la V022a et valider la V022 / V022a ; lancer la V023 (pieds)
@@ -54,6 +55,20 @@
 - [x] Valider le jalon 4 (recherche) : testé longuement sur GitHub, aucun bug ; améliorations ergonomiques notées pour le jalon 6 bis
 
 ## À faire maintenant
+
+- [ ] **Enregistrer les fichiers de la V024** (archive `V024.zip`, liste dans `liste_fichiers_V024.txt`) : **nouveaux** `css/openings.css`, `js/features/openings.js`, `js/ui/views/openings.js`, `tests/test_jalon15.py` ; **remplacés** `index.html`, `sw.js` (**racine**), `js/config.js`, `js/main.js`, `js/core/models.js`, `js/features/furniture.js`, `js/ui/icons.js`, `js/ui/views/furniture.js`, `js/ui/views/location.js` et les trois `.md`. Tout le reste est inchangé (**`css/base.css` aussi : ne le remplacez pas**). Vérifier que la version affichée est `V024` (sinon Réglages › « Rechercher une mise à jour » puis « Mettre à jour »), puis mettre à jour la base `Contexte`.
+- [ ] **Mettre à jour la copie de `css/base.css` de la base `Contexte`** : elle est encore celle de la V020 (sans `--bottom-extra` ni la suppression de la surbrillance de toucher de la V022). Sur GitHub, votre version V022 est la bonne ; seule la copie de la base est périmée (2 tests du jalon 13 échouent avec elle).
+- [ ] **Exporter une sauvegarde** de vos vraies données avant d'essayer (précaution habituelle).
+- [ ] **Tester la V024** (écran déplié **et** replié) :
+  1. **Plan du logement** › bouton « Modifier le plan » › nouveau bouton **« Ouvertures »** (porte) dans le groupe des commandes : les cases deviennent inertes, des traits en pointillés apparaissent entre les cases et sur le bord.
+  2. **Créer** : un appui sur un trait crée un **passage** (coupure du contour) et ouvre le panneau du bas. Essayer **Porte** (arc d'un seul côté, bouton d'inversion du côté, charnière), la **longueur** (+ / −, plusieurs cases), **Supprimer**, et une ouverture sur le **bord extérieur** du plan.
+  3. **Pièces** : mêmes gestes dans le plan d'une pièce (par exemple sur le bord de la pièce, aux mêmes côtés que ses portes).
+  4. **Report** : sur une ouverture du logement, « Reporter dans les pièces… » (la confirmation nomme les pièces) ; ouvrir la pièce voisine : l'ouverture est sur le même côté, à la position proportionnelle, l'arc seulement dans la pièce du côté du battant. Essayer l'inverse (« Reporter dans le logement… » depuis une pièce) et « Tout reporter… ».
+  5. Vérifier que les cases, leur sélection et le menu d'appui long fonctionnent comme avant quand on **quitte** le mode « Ouvertures ».
+- [ ] **Répondre** : la taille de l'arc (rayon = largeur de l'ouverture) et le retrait de 6 px aux bouts conviennent-ils ? Le panneau du bas (4 rangées sur écran replié) cache-t-il trop le plan ? Le report proportionnel donne-t-il le bon résultat sur vos pièces (y compris les pièces « virtuelles » en L) ? Faut-il pouvoir **déplacer** une ouverture sans la recréer, et proposer **fenêtres / coulissantes** dès la V025 ?
+- [ ] *(rappel)* `STRUCTURE_JSON.md` (si vous le tenez à jour) : ajouter `plan.openings` et `geometry.openings` d'une pièce (voir `ARCHITECTURE.md` §3.5) ; je n'ai pas ce fichier dans la base.
+
+### (historique) À faire à la V023b
 
 - [ ] **Enregistrer les fichiers de la V023b** (archive `V023b.zip`, liste dans `liste_fichiers_V023b.txt`) : **nouveau** `tests/test_jalon14.py` ; **remplacés** `js/features/furniture.js`, `js/ui/views/furniture.js`, `css/furniture.css`, `js/config.js`, `sw.js` (**racine**), `tests/test_jalon9_2.py` et les trois `.md`. Tout le reste est inchangé (**`tests/test_jalon14.py` est refait** : 62 tests). Vérifier que la version affichée est `V023b` (sinon Réglages › « Rechercher une mise à jour » puis « Mettre à jour »), puis mettre à jour la base `Contexte`.
 - [ ] **Exporter une sauvegarde** de vos vraies données avant d'essayer (précaution habituelle).
@@ -231,3 +246,4 @@
 | V023 | 27/11/2026 00:35 | Jalon 14 : pieds « petits / grands » ; fichiers à enregistrer, tests, base Contexte à mettre à jour |
 | V023a | 27/11/2026 00:50 | Correctif jalon 14 : grands pieds = moitié de la hauteur totale, « très grands » (75 %) ; mêmes fichiers que la V023 |
 | V023b | 27/11/2026 01:20 | Correctif jalon 14 : meubles non « Haut » entièrement visibles à l'écran ; mêmes fichiers que la V023a |
+| V024 | 28/11/2026 10:30 | Jalon 15 : ouvertures (passages, portes) sur les plans, report logement ↔ pièce ; fichiers à enregistrer, tests, base Contexte à mettre à jour |

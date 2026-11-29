@@ -1,8 +1,8 @@
 /*
   js/ui/icons.js — Application « Rangement »
-  Version : V022
-  Horodatage : 2026-11-25 22:05 (heure de Paris)
-  Résumé : V022 : nouveau pictogramme « Actions » (éclair dans un carré) ; pictogrammes des commandes des menus (ouvrir, ajouter pièce / objet, grille, déplacer, dupliquer, supprimer).
+  Version : V024
+  Horodatage : 2026-11-28 10:30 (heure de Paris)
+  Résumé : V024 : pictogramme « door » (ouvertures).
 */
 (function () {
   'use strict';
@@ -80,6 +80,10 @@
     'delete': [
       ['path', { d: 'M10 11v6' }], ['path', { d: 'M14 11v6' }], ['path', { d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6' }],
       ['path', { d: 'M3 6h18' }], ['path', { d: 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' }]
+    ],
+    // V024 : porte (murs, vantail ouvert, arc de battant)
+    'door': [
+      ['path', { d: 'M2 20h5M17 20h5' }], ['path', { d: 'M7 20V5' }], ['path', { d: 'M7 5a15 15 0 0 1 10 15', 'stroke-opacity': 0.6, 'stroke-dasharray': '2 2.5' }]
     ],
     'search': [['circle', { cx: 11, cy: 11, r: 7 }], ['path', { d: 'M21 21l-5-5' }]],
     'help': [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3' }], ['line', { x1: 12, y1: 17, x2: 12.01, y2: 17 }]],
