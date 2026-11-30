@@ -1,7 +1,7 @@
 # tests/test_jalon15.py — Application « Rangement »
-# Version : V024
-# Horodatage : 2026-11-28 10:30 (heure de Paris)
-# Résumé : jalon 15 (V024) : ouvertures (passages, portes) sur les plans du logement et des pièces ; modèle, dessin (coupure, arc de battant), mode « Ouvertures », report logement ↔ pièce à la demande, sauvegarde.
+# Version : V025
+# Horodatage : 2026-11-29 12:00 (heure de Paris)
+# Résumé : jalon 15 (V024), adapté au panneau compact de la V025 (type en liste, libellés courts) ; parcours inchangés.
 #
 # Lancement (depuis la racine du projet) :  python3 tests/test_jalon15.py
 # Nécessite : pip install playwright  puis  playwright install chromium
@@ -244,29 +244,29 @@ def scenario_edit(browser, base):
     o = ops(page)
     check("création | un appui crée un passage d'une case, sélectionné", len(o) == 1 and o[0]["o"] == "v" and o[0]["col"] == 1 and o[0]["row"] == 0 and o[0]["len"] == 1 and o[0]["swing"] is None, o)
     txt = page.inner_text("#opn-text")
-    check("création | le panneau décrit l'ouverture (pièces de chaque côté)", "Chambre à coucher" in txt and "Entrée" in txt and "longueur 1" in txt, txt)
-    check("création | « Passage » enfoncé, pas de réglage d'arc", page.locator("#opn-passage").get_attribute("aria-pressed") == "true" and page.locator("#opn-door").get_attribute("aria-pressed") == "false" and page.locator("#opn-side").count() == 0 and page.locator("#opn-hinge").count() == 0)
+    check("création | le panneau décrit l'ouverture (pièces de chaque côté)", "Chambre à coucher" in txt and "Entrée" in txt, txt)
+    check("création | type « Passage », pas de réglage d'arc", page.locator("#opn-type").input_value() == "passage" and page.locator("#opn-side").count() == 0 and page.locator("#opn-hinge").count() == 0)
     check("création | ouverture sélectionnée entourée", page.locator(".opn-sel").count() == 1)
     check("création | disposition figée (plan 2 × 2)", js(page, "Rangement.store.plan().cols") == 2)
-    page.locator("#opn-door").click()
+    page.select_option("#opn-type", "porte")
     page.wait_for_selector("#opn-hinge")
     o = ops(page)[0]
-    check("porte | « Porte » : arc du côté droit (premier côté disponible = bas / droite)", o["swing"] == "b" and page.locator(".opn-open .opn-arc").count() == 1 and page.locator("#opn-door").get_attribute("aria-pressed") == "true")
-    check("porte | réglages du côté de l'arc et de la charnière proposés", "vers la droite" in page.inner_text("#opn-side") and "en haut" in page.inner_text("#opn-hinge"))
+    check("porte | « Porte » : arc du côté droit (premier côté disponible = bas / droite)", o["swing"] == "b" and page.locator(".opn-open .opn-arc").count() == 1 and page.locator("#opn-type").input_value() == "porte")
+    check("porte | réglages du côté de l'arc et de la charnière proposés", "droite" in page.inner_text("#opn-side") and "haut" in page.inner_text("#opn-hinge"))
     page.locator("#opn-side").click()
     page.wait_for_timeout(150)
-    check("porte | côté de l'arc inversé (vers la gauche, dans la Chambre)", ops(page)[0]["swing"] == "a" and "vers la gauche" in page.inner_text("#opn-side"))
+    check("porte | côté de l'arc inversé (vers la gauche, dans la Chambre)", ops(page)[0]["swing"] == "a" and "gauche" in page.inner_text("#opn-side"))
     page.locator("#opn-hinge").click()
     page.wait_for_timeout(150)
-    check("porte | charnière déplacée en bas", ops(page)[0]["hinge"] == "end" and "en bas" in page.inner_text("#opn-hinge"))
+    check("porte | charnière déplacée en bas", ops(page)[0]["hinge"] == "end" and "bas" in page.inner_text("#opn-hinge"))
     check("porte | l'arc de battant n'est dessiné que d'un côté", page.locator(".opn-arc").count() == 1)
-    page.locator("#opn-passage").click()
+    page.select_option("#opn-type", "passage")
     page.wait_for_timeout(150)
     check("passage | « Passage » supprime l'arc", ops(page)[0]["swing"] is None and page.locator(".opn-arc").count() == 0 and page.locator("#opn-hinge").count() == 0)
     # longueur
     page.locator("#opn-len-plus").click()
     page.wait_for_timeout(150)
-    check("longueur | + : 2 cases (jusqu'au bord de la grille)", ops(page)[0]["len"] == 2 and "Longueur : 2" in page.inner_text("#opn-len"))
+    check("longueur | + : 2 cases (jusqu'au bord de la grille)", ops(page)[0]["len"] == 2 and "Long. 2" in page.inner_text("#opn-len"))
     page.locator("#opn-len-plus").click()
     page.wait_for_timeout(150)
     check("longueur | + au bord : refusé avec un message, rien ne change", ops(page)[0]["len"] == 2 and "sortirait" in page.inner_text(".furn-msg"), page.locator(".furn-msg").count())
@@ -280,7 +280,7 @@ def scenario_edit(browser, base):
     check("sélection | un appui sur une ouverture existante la sélectionne (sans en créer)", len(ops(page)) == 2 and page.locator(".opn-sel").count() == 1 and "Chambre à coucher" in page.inner_text("#opn-text"))
     # porte sur le bord extérieur : arc obligatoirement vers l'intérieur
     tap_edge(page, "h-0-0")
-    page.locator("#opn-door").click()
+    page.select_option("#opn-type", "porte")
     page.wait_for_selector("#opn-hinge")
     o = [x for x in ops(page) if x["o"] == "h" and x["row"] == 0][0]
     check("bord | porte sur un mur extérieur : arc vers l'intérieur, pas de choix de côté", o["swing"] == "b" and page.locator("#opn-side").count() == 0)
@@ -329,8 +329,8 @@ def scenario_room(browser, base):
     check("pièce | traits tactiles sur toute la grille de la pièce", page.locator(".opn-hit").count() == n_h + n_v, (page.locator(".opn-hit").count(), lay["C"], lay["L"]))
     tap_edge(page, "v-0-0")
     check("pièce | une ouverture du bord de la pièce est créée dans la pièce", len(room_ops(page, "Séjour")) == 1 and js(page, "!(Rangement.store.plan() && Rangement.store.plan().openings)"))
-    check("pièce | le panneau parle de la pièce (ouverture sur l'extérieur de la grille)", "Ouverture" in page.inner_text("#opn-text"))
-    check("pièce | bouton de report vers le logement", "logement" in page.inner_text("#opn-report"))
+    check("pièce | le panneau parle de la pièce (ouverture sur l'extérieur de la grille)", "extérieur" in page.inner_text("#opn-text") and "Meuble living" in page.inner_text("#opn-text"), page.inner_text("#opn-text"))
+    check("pièce | bouton de report vers le logement", "logement" in page.locator("#opn-report").get_attribute("aria-label"))
     # trait interne entre deux cases de la pièce
     page.locator("#opn-done").click()
     page.wait_for_selector(".furn-view[data-editing='false']")
@@ -356,7 +356,7 @@ def scenario_report(browser, base):
     page.wait_for_selector(".opn-hit")
     tap_edge(page, "v-1-0")
     page.wait_for_selector("#opn-report")
-    check("report | libellé du bouton au niveau du logement", "pièces" in page.inner_text("#opn-report"))
+    check("report | libellé du bouton au niveau du logement", "pièces" in page.locator("#opn-report").get_attribute("aria-label"))
     page.locator("#opn-report").click()
     d = page.locator("dialog.dialog[open]")
     check("report | confirmation avec les pièces concernées", "Chambre à coucher" in d.inner_text() and "Entrée" in d.inner_text() and "proportionnellement" in d.inner_text(), d.inner_text())
@@ -499,8 +499,8 @@ def scenario_narrow(browser, base):
     sizes = js(page, "Array.from(document.querySelectorAll('.opn-hit')).map(function(r){var q=r.getBoundingClientRect(); return Math.min(q.width,q.height);})")
     check("replié | 7 × 10 : zones tactiles de 28 px d'épaisseur au moins", min(sizes) >= 28, min(sizes))
     page.locator(".opn-hit[data-edge='v-3-4']").dispatch_event("click")
-    page.wait_for_selector("#opn-door")
-    page.locator("#opn-door").click()
+    page.wait_for_selector("#opn-type")
+    page.select_option("#opn-type", "porte")
     page.wait_for_selector("#opn-side")
     pb = page.locator("#opn-panel").bounding_box()
     check("replié | panneau de réglage dans l'écran", pb["x"] >= 0 and pb["x"] + pb["width"] <= 391 and pb["y"] + pb["height"] <= 845, pb)

@@ -1,8 +1,8 @@
 /*
   css/openings.css — Application « Rangement »
-  Version : V024
-  Horodatage : 2026-11-28 10:30 (heure de Paris)
-  Résumé : création — ouvertures (portes, passages) dessinées sur les plans : coupure du contour, arc de battant, traits tactiles et panneau du mode « Ouvertures ».
+  Version : V025
+  Horodatage : 2026-11-29 12:00 (heure de Paris)
+  Résumé : V025 : panneau compact (liste des types, boutons resserrés), traits en surbrillance pendant le déplacement d'une ouverture.
 */
 
 /* Le cadre d'un plan sert de repère à la couche des ouvertures */
@@ -24,11 +24,15 @@
 @media (hover: hover) { .opn-hit:hover { fill: rgba(11, 107, 99, 0.22); } }
 .opn-hit:focus-visible { fill: rgba(11, 107, 99, 0.3); }
 
-/* Panneau de réglage (fixé en bas, comme les pavés de flèches) */
-.opn-panel { flex-direction: column; align-items: stretch; justify-content: flex-start; flex-wrap: nowrap; gap: var(--space-2); }
-.opn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.opn-grow { flex: 1 1 8rem; min-width: 0; }
-.opn-seg { display: inline-flex; gap: var(--space-1); }
-.opn-panel .button { padding: 0 var(--space-3); }
+/* Déplacement d'une ouverture : les traits où la poser sont mis en évidence */
+.furn-view[data-moving="true"] .opn-guide { opacity: 1; stroke: var(--accent); stroke-width: 2; }
+
+/* Panneau de réglage (fixé en bas, comme les pavés de flèches) : compact, trois rangées au plus */
+.opn-panel { flex-direction: column; align-items: stretch; justify-content: flex-start; flex-wrap: nowrap; gap: var(--space-1); padding-top: var(--space-1); padding-bottom: var(--space-1); }
+.opn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.opn-grow { flex: 1 1 6rem; min-width: 0; }
+.opn-panel .furn-sel-text { line-height: 1.25; }
+.opn-panel .button { padding: 0 6px; white-space: nowrap; }
 .opn-panel .button[aria-pressed="true"] { background: var(--accent); color: #FFFFFF; box-shadow: none; }
-.opn-len { min-width: 7rem; text-align: center; font-weight: 600; }
+.opn-select { min-height: var(--tap); padding: 0 var(--space-2); border: 1px solid var(--muted); border-radius: var(--radius); background: #FFFFFF; color: var(--ink); font: inherit; }
+.opn-len { min-width: 3.4rem; padding: 0 2px; text-align: center; font-weight: 600; white-space: nowrap; }

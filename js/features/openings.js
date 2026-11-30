@@ -1,8 +1,8 @@
 /*
   js/features/openings.js — Application « Rangement »
-  Version : V024
-  Horodatage : 2026-11-28 10:30 (heure de Paris)
-  Résumé : création — ouvertures (passages, portes, fenêtres) sur les bords de la grille du logement et des pièces ; report proportionnel logement ↔ pièce à la demande.
+  Version : V025
+  Horodatage : 2026-11-29 12:00 (heure de Paris)
+  Résumé : V025 : move() (déplacer une ouverture), description de la position obtenue dans un report (where).
 */
 (function () {
   'use strict';
@@ -133,6 +133,32 @@
     return save(id, arr);
   }
 
+  // Déplace l'ouverture sur le trait (o, e), à partir de la case i (conserve type, longueur, charnière ; l'orientation peut changer).
+  // La case de départ est ramenée dans la grille si l'ouverture dépasserait. Le côté de l'arc est inversé s'il n'y a pas de case de son côté.
+  function move(id, opId, o, e, i) {
+    var arr = list(id);
+    var k = -1;
+    arr.forEach(function (x, j) { if (x.id === opId) { k = j; } });
+    if (k < 0) { return fail('Cette ouverture n\u2019existe plus.'); }
+    if (o !== 'h' && o !== 'v') { return fail('Trait inconnu.'); }
+    var old = arr[k];
+    var lay = F().layout(id);
+    var maxE = o === 'h' ? lay.L : lay.C;
+    var n = o === 'h' ? lay.C : lay.L;
+    if (typeof e !== 'number' || e < 0 || e > maxE || old.len > n) { return fail('Cette ouverture sortirait de la grille.'); }
+    var start = clamp(i, 0, n - old.len);
+    var op = Object.assign({}, old, { o: o, row: o === 'h' ? e : start, col: o === 'h' ? start : e });
+    if (op.swing && !sideOk(op, op.swing, lay.C, lay.L)) {
+      var other = op.swing === 'a' ? 'b' : 'a';
+      op.swing = sideOk(op, other, lay.C, lay.L) ? other : null;
+    }
+    if (overlaps(arr, op, opId)) { return fail('Une autre ouverture occupe déjà ces cases.'); }
+    if (op.o === old.o && op.row === old.row && op.col === old.col && op.swing === old.swing) { return { ok: true, opening: old, unchanged: true }; }
+    arr[k] = op;
+    var res = save(id, arr);
+    return res.ok ? { ok: true, opening: op } : res;
+  }
+
   function remove(id, opId) {
     var arr = list(id);
     var rest = arr.filter(function (o) { return o.id !== opId; });
@@ -162,6 +188,19 @@
   // ---------- report logement ↔ pièce (proportionnel le long du côté) ----------
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  // Position d'une ouverture dans une grille C × L, en clair : « mur de droite, ligne 2 sur 3 ».
+  function where(op, C, L) {
+    var h = op.o === 'h';
+    var e = h ? op.row : op.col;
+    var max = h ? L : C;
+    var wall = e === 0 ? (h ? 'mur du haut' : 'mur de gauche') : (e === max ? (h ? 'mur du bas' : 'mur de droite') : 'trait intérieur');
+    var a = h ? op.col : op.row;
+    var n = h ? C : L;
+    var word = h ? 'colonne' : 'ligne';
+    var pos = op.len > 1 ? word + 's ' + (a + 1) + ' à ' + (a + op.len) : word + ' ' + (a + 1);
+    return wall + ', ' + pos + ' sur ' + n;
+  }
 
   function coverCell(cells, col, row) {
     return cells.filter(function (x) { return x.zone === 'body' && col >= x.col && col < x.col + x.w && row >= x.row && row < x.row + x.h; })[0] || null;
@@ -199,7 +238,7 @@
       var edge = h ? (g.side === 'a' ? lr.L : 0) : (g.side === 'a' ? lr.C : 0);
       var loc = R.store.getLocation(g.cell.id);
       return {
-        roomId: g.cell.id, name: loc ? loc.name : '',
+        roomId: g.cell.id, name: loc ? loc.name : '', C: lr.C, L: lr.L,
         op: {
           id: R.ids.generate('opn'), o: op.o, row: h ? edge : a0, col: h ? a0 : edge, len: a1 - a0,
           kind: op.kind, swing: op.swing === g.side ? g.side : null, hinge: op.hinge
@@ -254,13 +293,14 @@
     if (F().isRoot(id)) {
       var down = targetsDown(op);
       if (!down.length) { return fail('Cette ouverture ne touche aucune pièce.'); }
-      var tg = down.map(function (t) { return { id: t.roomId, name: t.name, replaced: replacedCount(t.roomId, t.op) }; });
+      var tg = down.map(function (t) { return { id: t.roomId, name: t.name, replaced: replacedCount(t.roomId, t.op), where: where(t.op, t.C, t.L) }; });
       return { ok: true, targets: tg, replaced: tg.reduce(function (s, t) { return s + t.replaced; }, 0) };
     }
     var up = targetUp(id, op);
     if (up.error) { return fail(up.error); }
     var r = replacedCount(F().ROOT, up.op);
-    return { ok: true, targets: [{ id: F().ROOT, name: 'le logement', replaced: r }], replaced: r };
+    var rl = F().layout(F().ROOT);
+    return { ok: true, targets: [{ id: F().ROOT, name: 'le logement', replaced: r, where: where(up.op, rl.C, rl.L) }], replaced: r };
   }
 
   // Reporte l'ouverture `opId` (du logement vers les pièces voisines, ou de la pièce vers le logement).
@@ -312,7 +352,7 @@
   }
 
   R.ns('features').openings = {
-    list: list, find: find, at: at, create: create, update: update, remove: remove,
+    list: list, find: find, at: at, create: create, update: update, move: move, remove: remove,
     outside: outside, sides: sides, describe: describe,
     reportPlan: reportPlan, report: report, reportAllPlan: reportAllPlan, reportAll: reportAll
   };

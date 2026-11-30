@@ -1,15 +1,26 @@
 <!--
   roadmap-et-avancement.md — Application « Rangement »
-  Version : V024
-  Horodatage : 2026-11-28 10:30 (heure de Paris)
-  Résumé : V024 (jalon 15) : ouvertures (passages, portes) sur les plans, report logement ↔ pièce à la demande ; V023 / V023a / V023b validées ; prochaines étapes : fenêtres et coulissantes dans l'interface, catégories.
+  Version : V025
+  Horodatage : 2026-11-29 12:00 (heure de Paris)
+  Résumé : V025 (jalon 16) : ouvertures — déplacer, fenêtres, coulissantes, panneau compact, aperçu des reports ; V024 validée ; prochaines étapes : catégories.
 -->
 
-# Roadmap et avancement — Rangement `V024`
+# Roadmap et avancement — Rangement `V025`
 
-> Dernière mise à jour : 28/11/2026 10:30 (Paris) — **V024**
+> Dernière mise à jour : 29/11/2026 12:00 (Paris) — **V025**
 
 ## État actuel
+
+- **V024 validée** (« on dirait un vrai plan » ; arc, création fluide, report OK avec un peu d'habitude). **Jalon 16 livré (V025)**, d'après ses réponses :
+  - **Panneau compact** : trois rangées au plus (≈ 150 px au lieu de 240 sur écran replié) ; libellés courts.
+  - **Fenêtres et portes coulissantes** dans l'interface : liste « Type » (Passage, Porte, Fenêtre, Coulissante).
+  - **Déplacer une ouverture** : bouton « Déplacer » puis appui sur le nouveau trait (type, longueur, charnière conservés).
+  - **Aperçu du report** : la confirmation donne la position obtenue dans chaque pièce (« mur de droite, ligne 2 sur 3 »).
+  - **`STRUCTURE_JSON.md`** mis à jour (plan, géométrie, ouvertures).
+  - Tests Playwright/Chromium : **1578 tests** (jalons 1 à 15 : 1529 ; **49 pour la V025, `test_jalon16.py`**), 0 échec ; seul `test_jalon15.py` a été adapté (panneau compact : liste des types et libellés courts).
+  - En attente : **validation de la V025 par l'utilisateur** (voir `ToDo_Utilisateur.md`) ; puis **catégories** (à la place des mots-clés, l'utilisateur réfléchit à une solution plus complète).
+
+### (historique) État à la V024
 
 - **V023 (et V023a, V023b) validées.** **Jalon 15 livré (V024)** : ouvertures (portes / passages) sur les plans.
   - **Ouvertures** : segments sur les bords de la grille du logement (`plan.openings`) et de chaque pièce (`geometry.openings`) ; une seule ouverture par côté de case, longueur en nombre entier de cases ; `kind` : porte / fenêtre / coulissante prévus dans les données (**seuls passage et porte sont proposés** dans l'interface ; fenêtres et coulissantes sont déjà dessinées si présentes dans les données).
@@ -175,6 +186,7 @@
 | Jalon 8 (V013) | **Validé** : pièces en **tuiles collées** (pas de murs, portes ni fenêtres pour l'instant), réutilisation de la grille des meubles, pièces = rectangles de cases (pas de formes en L), nom + nombre d'objets sur chaque case, grille jusqu'à 20 × 20, places automatiques puis figées, disposition des meubles dans une pièce = jalon 8 bis à part. *(Hypothèses de Claude, à valider à l'usage :)* liste par défaut, choix Liste / Plan mémorisé séparément de celui des meubles ; 2 / 3 / 4 colonnes automatiques selon le nombre de pièces ; plan stocké dans l'enveloppe (`plan`), facultatif ; cadre à défilement horizontal si beaucoup de colonnes ; l'icône d'une tuile ouvre les meubles de la pièce sur la même grille (première version du jalon 8 bis). |
 | Jalon 9 (V014 →) | **Validé** : les plans deviennent l'élément principal ; tout tient sur l'écran déplié (plan **et** menus), le plan peut être agrandi ; navigation fluide et intuitive. Dimensions réelles de l'utilisateur : logement en **7 colonnes × 10 lignes**, plus grande pièce en 6 × 8 ; libellés absents ou tronqués sur les très petites pièces : sans gêne. **Geste** : un appui sur un élément ouvre un **menu contextuel près de lui**, dont la première commande, plus grande et en gras, est **« Ouvrir »** (quasi un double appui) ; pas d'appui long. **Création au niveau du plan** (nouvelle pièce, etc.) : bouton **« + » flottant** (pas de menu contextuel possible hors d'un élément). **Flèches** déplacer / taille : intégrées au menu contextuel, toujours visibles pendant l'édition, masquables à la fin, sans trop cacher le plan. **Pictogrammes ℹ️** : ouvrent des infobulles pour alléger l'interface (contenu à définir à l'usage : mode d'emploi contextuel, précisions sur un élément). Le menu « Ajuster » disparaîtra de lui-même. Découpage validé : 9.1 plan ajusté à l'écran ; 9.2 menu contextuel (+ bouton « + », flèches intégrées) ; 9.3 infobulles ℹ️ ; 9.4 plan en vue d'accueil ; les tests de chaque étape affineront les suivantes. *(Hypothèses de Claude, à valider :)* 9.1 : cases jamais sous 28 px (le cadre défile alors), la hauteur ne les réduit pas sous 48 px (la page défile alors), « compactes » sous 60 px, 72 px minimum en taille réelle ; le choix Liste / Plan est commun au logement et aux pièces ; liste par défaut jusqu'à l'étape 9.4. |
 | V017 (préalable au 9.4) | **Validé par l'utilisateur** : une seule façon d'entrer dans un niveau (le bandeau de niveau équivaut à « Ouvrir » ; on supprime le niveau dessiné dans le plan du parent et ses accessoires) ; bandeau masqué sur les petites tuiles ; Vue graphique étendue à tous les niveaux qui ont des sous-emplacements. *(Hypothèses de Claude, à valider à l'usage :)* seuil de masquage du bandeau = case de moins de 85 px de large ; bandeau absent pendant le placement ; un meuble garde toujours son commutateur Liste / Vue graphique, un niveau plus bas ne l'a que s'il a des sous-emplacements ; un niveau plus bas se dessine comme un meuble ; le choix Liste / Vue graphique reste commun à tous ces niveaux. |
+| Jalon 16 (V025) | **Demandé / validé par l'utilisateur** : panneau des ouvertures moins haut sur écran replié (réorganiser ses éléments) ; **déplacer et modifier une ouverture sans la recréer**, en touchant le nouveau trait (option a) ; **fenêtres et portes coulissantes** dans l'interface ; aperçu de la position obtenue (« ligne 2 sur 3 ») dans la confirmation d'un report ; mise à jour de `STRUCTURE_JSON.md`. Arc et mécanique du report conservés. *(Choix de Claude, à valider à l'usage :)* type en liste déroulante (un seul réglage au lieu de boutons) ; déplacer = même identifiant, la case touchée devient le début (ramenée dans la grille), l'orientation suit le trait touché, l'arc se retourne s'il n'y a pas de case de son côté ; refus d'un trait occupé sans quitter le mode ; une fenêtre ou une coulissante n'a pas d'arc ; libellés courts (« Arc droite », « Charn. haut », « Long. 2 », « Reporter… »). |
 | Jalon 15 (V024) | **Demandé / validé par l'utilisateur** : ouvertures (portes / passages) entre deux cases contiguës du plan du logement, reportées sur les plans des pièces. **Réponses** : une seule ouverture par côté de case, qui peut s'étendre sur plusieurs cases (nombre entier) ; fenêtres et portes coulissantes à prévoir dans les données mais pas encore dans l'interface ; arc de battant souhaité, **facultatif** (passage avec ou sans porte, ex. pièces « virtuelles » d'une pièce en L), dessiné d'un seul côté ; ouvertures purement visuelles (repères) ; création et modification aussi bien dans le plan du logement que dans ceux des pièces, avec **report automatique à la demande** (pas systématique) entre niveau 0 et niveau 1 ; CSS dans un fichier dédié. **Validé (propositions de Claude)** : report **proportionnel** le long du côté de la pièce (côté conservé), avec confirmation ; segments stockés sur les bords de la grille (`o`, `row`/`col`, `len`, `kind`, `swing`, `hinge`) ; création par appui sur le trait entre deux cases en mode « Modifier le plan ». *(Choix de Claude, à valider à l'usage :)* bouton « Ouvertures » dans le groupe des commandes (visible en modification) qui remplace la sélection des cases ; un appui sur un trait libre crée un passage d'une case ; arc d'une porte par défaut vers la droite / le bas (vers l'intérieur sur un bord) ; ouverture inset de 6 px à chaque bout pour garder le mur aux angles ; l'arc a pour rayon la largeur de l'ouverture ; un report remplace les ouvertures déjà présentes aux mêmes cases ; une ouverture intérieure à une pièce n'est pas reportée ; réduire une grille sous une ouverture est refusé. |
 | Jalon 14 (V023) | **Demandé par l'utilisateur** : possibilité de pieds plus grands aux meubles. **Convenu** : « Petits » (comme avant) / « Grands » ; « Grands » = moitié de la hauteur **totale** (pieds compris, donc pieds = hauteur du cadre), **« Très grands » = 75 %** de la hauteur totale (tables sans tiroirs), bande « Dessous » entre les pieds ; V023a corrige la première version (moitié du cadre seulement) ; **V023b** : tout meuble non « Haut » tient entièrement à l'écran (corps aplati si besoin ; 64 px par ligne au minimum, 40 px avec de grands pieds). *(Choix de Claude, à valider :)* l'ancien « Avec » devient « Petits » (lecture, pas de réécriture du fichier) ; pieds de 20 px de large (16 px pour les petits), aux deux extrémités sous le cadre, avec 6 % de marge ; la zone des pieds s'allonge si la bande « Dessous » est plus haute que la moitié ; les colonnes de la bande « Dessous » se répartissent sur la largeur entre les pieds (plus étroites que celles du meuble) ; un plan (logement, pièce) n'a pas de pieds. |
 | Jalon 13 (V022) | **Demandé / validé par l'utilisateur** : liste d'évolutions lotie en V022 (interface), V023 (pieds), V024 (catégories) ; pictogrammes aussi pour « Ouvrir » et les « Ajouter… ». *(Choix de Claude, à valider :)* focus clavier conservé ; filet de 2 px entre les deux groupes, fusion seulement sur écran déplié ; bouton du volet = fond bleu, pictogramme blanc ; « Supprimer » = corbeille (rouge « danger ») ; « Ouvrir » = flèche entrant dans un cadre ; « Ajouter pièce / emplacement » = plan avec un « + » ; marge sous le plan de 16 px. |
@@ -282,7 +294,13 @@ Légende : ⬜ à faire · 🟦 en cours · ✅ terminé
 - ✅ Validation sur GitHub Pages et sur le Z Fold (utilisateur) : aucun bug ; améliorations ergonomiques → jalon 10
 - ⬜ *(plus tard)* « respiration » du contour des cases libres en placement
 
-### Jalon 15 — Ouvertures ✅ (livré en V024, validation utilisateur en attente)
+### Jalon 16 — Ouvertures, suite ✅ (livré en V025, validation utilisateur en attente)
+- ✅ Panneau compact ; liste « Type » (Passage, Porte, Fenêtre, Coulissante) ; déplacer une ouverture ; aperçu de la position d'un report
+- ✅ `STRUCTURE_JSON.md` mis à jour
+- ⬜ Validation sur GitHub Pages et sur le Z Fold (utilisateur)
+- ⬜ *(plus tard)* catégories (à la place des mots-clés)
+
+### Jalon 15 — Ouvertures ✅ (livré en V024, validé)
 - ✅ Ouvertures (passage / porte avec arc de battant facultatif) sur le plan du logement et sur les plans des pièces ; fenêtres et coulissantes prévues dans les données
 - ✅ Mode « Ouvertures » (traits tactiles, panneau de réglage) ; report logement ↔ pièce proportionnel, à la demande, avec confirmation
 - ✅ Sauvegarde, import, annulation d'import ; grille protégée ; info-bulle
@@ -367,3 +385,4 @@ Légende : ⬜ à faire · 🟦 en cours · ✅ terminé
 | V023a | 27/11/2026 00:50 | Correctif jalon 14 : grands pieds = moitié de la hauteur totale (pieds compris) ; choix « Très grands » (75 %) ; 62 tests dédiés, 1370 au total |
 | V023b | 27/11/2026 01:20 | Correctif jalon 14 : meubles non « Haut » entièrement visibles à l'écran (corps aplati) ; 89 tests dédiés, 1397 au total |
 | V024 | 28/11/2026 10:30 | V023 / V023a / V023b validées ; jalon 15 livré : ouvertures (passages, portes) sur les plans, report logement ↔ pièce à la demande (132 tests dédiés, 1529 au total) |
+| V025 | 29/11/2026 12:00 | V024 validée ; jalon 16 livré : panneau compact, fenêtres et coulissantes, déplacer une ouverture, aperçu des reports (49 tests dédiés, 1578 au total) |

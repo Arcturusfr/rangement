@@ -1,8 +1,8 @@
 /*
   js/ui/views/openings.js — Application « Rangement »
-  Version : V024
-  Horodatage : 2026-11-28 10:30 (heure de Paris)
-  Résumé : création — dessin des ouvertures (coupure du contour, arc de battant, fenêtre, coulissante) par-dessus un plan, traits tactiles du mode « Ouvertures » et panneau de réglage.
+  Version : V025
+  Horodatage : 2026-11-29 12:00 (heure de Paris)
+  Résumé : V025 : panneau compact (type en liste : passage, porte, fenêtre, coulissante), déplacement d'une ouverture par un appui sur le nouveau trait, aperçu de la position dans la confirmation d'un report.
 */
 (function () {
   'use strict';
@@ -88,6 +88,12 @@
 
   function tapUnit(cfg, o, e, i) {
     var O = R.features.openings;
+    if (cfg.moving && cfg.selected) {       // déplacement : le trait touché devient la nouvelle position de l'ouverture sélectionnée
+      var mv = O.move(cfg.id, cfg.selected, o, e, i);
+      if (!mv.ok) { cfg.fail(mv.error); return; }
+      cfg.setMoving(false);
+      return;
+    }
     var hit = O.at(cfg.id, o, e, i);
     if (hit) { cfg.select(hit.id); return; }
     var res = O.create(cfg.id, o === 'h' ? { o: 'h', row: e, col: i } : { o: 'v', col: e, row: i });
@@ -180,6 +186,16 @@
     return side === 'a' ? 'vers la gauche' : 'vers la droite';
   }
 
+  function shortDir(op, side) {
+    if (op.o === 'h') { return side === 'a' ? 'haut' : 'bas'; }
+    return side === 'a' ? 'gauche' : 'droite';
+  }
+
+  function shortHinge(op) {
+    if (op.o === 'h') { return op.hinge === 'end' ? 'droite' : 'gauche'; }
+    return op.hinge === 'end' ? 'bas' : 'haut';
+  }
+
   function hingeLabel(op) {
     if (op.o === 'h') { return op.hinge === 'end' ? 'à droite' : 'à gauche'; }
     return op.hinge === 'end' ? 'en bas' : 'en haut';
@@ -188,7 +204,9 @@
   function quoted(names) { return names.map(function (n) { return '\u00ab ' + n + ' \u00bb'; }).join(', '); }
 
   function sentence(p) {
-    var names = p.targets.map(function (t) { return t.name === 'le logement' ? t.name : '\u00ab ' + t.name + ' \u00bb'; }).join(' et ');
+    var names = p.targets.map(function (t) {
+      return (t.name === 'le logement' ? t.name : '\u00ab ' + t.name + ' \u00bb') + (t.where ? ' (' + t.where + ')' : '');
+    }).join(' et ');
     return 'Cette ouverture sera reportée dans ' + names + ' (position et largeur recalculées proportionnellement le long du même côté). ' +
       (p.replaced ? p.replaced + ' ouverture(s) déjà présente(s) à cet endroit seront remplacée(s).' : 'Aucune ouverture existante n\u2019est remplacée.');
   }
@@ -218,13 +236,22 @@
     });
   }
 
-  // cfg : { id, selected, select(id), fail(message), end() } → panneau fixé en bas de l'écran.
+  var TYPES = [
+    { value: 'passage', label: 'Passage' },
+    { value: 'porte', label: 'Porte' },
+    { value: 'fenetre', label: 'Fenêtre' },
+    { value: 'coulissante', label: 'Coulissante' }
+  ];
+
+  function typeOf(op) { return op.kind === 'porte' ? (op.swing ? 'porte' : 'passage') : op.kind; }
+
+  // cfg : { id, selected, moving, select(id), setMoving(b), fail(message), end() } → panneau fixé en bas de l'écran (compact : 3 rangées au plus).
   function panel(cfg) {
     var O = R.features.openings;
     var isRoot = R.features.furniture.isRoot(cfg.id);
     var ops = O.list(cfg.id);
     var op = cfg.selected ? ops.filter(function (o) { return o.id === cfg.selected; })[0] : null;
-    var toWhere = isRoot ? 'Reporter dans les pièces\u2026' : 'Reporter dans le logement\u2026';
+    var toWhere = isRoot ? 'Reporter dans les pièces' : 'Reporter dans le logement';
     var done = button('Terminer', '', function () { cfg.end(); }, { id: 'opn-done' });
 
     if (!op) {
@@ -244,43 +271,49 @@
     }
     var d = O.describe(cfg.id, op);
     var sidesOk = O.sides(cfg.id, op);
-    var who;
-    if (d.a.length && d.b.length) { who = 'entre ' + quoted(d.a) + ' et ' + quoted(d.b); }
-    else if (d.a.length || d.b.length) { who = 'de ' + quoted(d.a.concat(d.b)) + (sidesOk.a && sidesOk.b ? '' : ' sur l\u2019extérieur'); }
-    else { who = ''; }
-    var text = 'Ouverture ' + who + (who ? ' : ' : ': ') + (op.o === 'h' ? 'mur horizontal' : 'mur vertical') + ', longueur ' + op.len + '.';
-    var isDoor = op.kind === 'porte' && !!op.swing;
+    var text;
+    if (cfg.moving) { text = 'Touchez le trait où placer l\u2019ouverture.'; }
+    else if (d.a.length && d.b.length) { text = d.a.join(', ') + ' \u2194 ' + d.b.join(', '); }
+    else if (d.a.length || d.b.length) { text = d.a.concat(d.b).join(', ') + ' \u2194 ext\u00e9rieur'; }
+    else { text = 'Ouverture'; }
+    var type = typeOf(op);
     var defSide = sidesOk.b ? 'b' : 'a';
+
+    var select = el('select', { id: 'opn-type', class: 'opn-select', 'aria-label': 'Type d\u2019ouverture' }, TYPES.map(function (t) {
+      return el('option', { value: t.value }, [t.label]);
+    }));
+    select.value = type;
+    select.addEventListener('change', function () {
+      var v = select.value;
+      if (v === 'passage') { apply({ kind: 'porte', swing: null }); }
+      else if (v === 'porte') { apply({ kind: 'porte', swing: defSide }); }
+      else { apply({ kind: v }); }
+    });
 
     var rows = [];
     rows.push(el('div', { class: 'opn-row' }, [
       el('p', { class: 'furn-sel-text opn-grow', id: 'opn-text' }, [text]),
-      button('Supprimer l\u2019ouverture', 'danger-outline', function () {
+      button('Supprimer', 'danger-outline', function () {
         cfg.select(null);
         var r = O.remove(cfg.id, op.id);
         if (!r.ok) { cfg.fail(r.error); }
-      }, { id: 'opn-delete' })
+      }, { id: 'opn-delete', 'aria-label': 'Supprimer l\u2019ouverture' }),
+      done
     ]));
-    var kindRow = [
-      el('span', { class: 'opn-seg', role: 'group', 'aria-label': 'Type' }, [
-        pressed('Passage', !isDoor, function () { apply({ kind: 'porte', swing: null }); }, { id: 'opn-passage' }),
-        pressed('Porte', isDoor, function () { apply({ kind: 'porte', swing: defSide }); }, { id: 'opn-door' })
-      ])
-    ];
-    if (isDoor) {
+    var kindRow = [select];
+    if (type === 'porte') {
       if (sidesOk.a && sidesOk.b) {
-        kindRow.push(button('Arc ' + dirLabel(op, op.swing), 'secondary', function () { apply({ swing: op.swing === 'a' ? 'b' : 'a' }); }, { id: 'opn-side', 'aria-label': 'Inverser le côté de l\u2019arc (actuellement ' + dirLabel(op, op.swing) + ')' }));
+        kindRow.push(button('Arc ' + shortDir(op, op.swing), 'secondary', function () { apply({ swing: op.swing === 'a' ? 'b' : 'a' }); }, { id: 'opn-side', 'aria-label': 'Inverser le côté de l\u2019arc (actuellement ' + dirLabel(op, op.swing) + ')' }));
       }
-      kindRow.push(button('Charnière ' + hingeLabel(op), 'secondary', function () { apply({ hinge: op.hinge === 'end' ? 'start' : 'end' }); }, { id: 'opn-hinge', 'aria-label': 'Changer de côté la charnière (actuellement ' + hingeLabel(op) + ')' }));
+      kindRow.push(button('Charn. ' + shortHinge(op), 'secondary', function () { apply({ hinge: op.hinge === 'end' ? 'start' : 'end' }); }, { id: 'opn-hinge', 'aria-label': 'Changer de côté la charnière (actuellement ' + hingeLabel(op) + ')' }));
     }
     rows.push(el('div', { class: 'opn-row' }, kindRow));
     rows.push(el('div', { class: 'opn-row' }, [
       button('\u2212', 'secondary', function () { apply({ len: op.len - 1 }); }, { id: 'opn-len-minus', 'aria-label': 'Longueur \u2212', disabled: op.len <= 1 ? true : null }),
-      el('span', { class: 'opn-len', id: 'opn-len' }, ['Longueur : ' + op.len]),
+      el('span', { class: 'opn-len', id: 'opn-len', title: 'Longueur en cases' }, ['Long. ' + op.len]),
       button('+', 'secondary', function () { apply({ len: op.len + 1 }); }, { id: 'opn-len-plus', 'aria-label': 'Longueur +' }),
-      el('span', { class: 'opn-grow' }),
-      button(toWhere, 'secondary', function () { askReport(cfg, op); }, { id: 'opn-report' }),
-      done
+      pressed('Déplacer', !!cfg.moving, function () { cfg.setMoving(!cfg.moving); }, { id: 'opn-move', 'aria-label': 'Déplacer l\u2019ouverture : touchez ensuite le nouveau trait' }),
+      button('Reporter\u2026', 'secondary', function () { askReport(cfg, op); }, { id: 'opn-report', 'aria-label': toWhere, title: toWhere })
     ]));
     return el('div', { class: 'furn-sel opn-panel', id: 'opn-panel', role: 'group', 'aria-label': 'Ouverture sélectionnée' }, rows);
   }

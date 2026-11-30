@@ -1,12 +1,12 @@
 /*
   sw.js — Application « Rangement »
-  Version : V024
-  Horodatage : 2026-11-28 10:30 (heure de Paris)
-  Résumé : version V024.
+  Version : V025
+  Horodatage : 2026-11-29 12:00 (heure de Paris)
+  Résumé : version V025.
 */
 'use strict';
 
-var VERSION = 'V024';                       // doit être identique à js/config.js (vérifié par les tests)
+var VERSION = 'V025';                       // doit être identique à js/config.js (vérifié par les tests)
 var CACHE_PREFIX = 'rangement-';
 var CACHE = CACHE_PREFIX + VERSION;
 
