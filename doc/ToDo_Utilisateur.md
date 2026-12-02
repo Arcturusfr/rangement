@@ -1,16 +1,17 @@
 <!--
   ToDo_Utilisateur.md — Application « Rangement »
-  Version : V025
-  Horodatage : 2026-11-29 12:00 (heure de Paris)
-  Résumé : V025 (ouvertures, suite) — fichiers à enregistrer et à tester.
+  Version : V025a
+  Horodatage : 2026-11-30 10:00 (heure de Paris)
+  Résumé : V025a (correctif des fenêtres) — fichiers à enregistrer et à tester.
 -->
 
-# ToDo Utilisateur — Rangement `V025`
+# ToDo Utilisateur — Rangement `V025a`
 
-> Dernière mise à jour : 29/11/2026 12:00 (Paris) — **V025**
+> Dernière mise à jour : 30/11/2026 10:00 (Paris) — **V025a**
 
 ## Fait
 
+- [x] Tester la V025 : création, modification et déplacement des ouvertures (fenêtres comprises) OK, tout est lisible, `STRUCTURE_JSON.md` convient ; signaler deux défauts de dessin des fenêtres (affichage différent contre le cadre / entre deux cases ; débordement sur les meubles dans les pièces)
 - [x] Tester la V024 : aucun bug, « on dirait un vrai plan » ; répondre aux questions (panneau trop haut sur écran replié ; arc OK ; report OK ; déplacer et modifier une ouverture ; fenêtres et coulissantes dans l'interface) ; ajouter `css/base.css` et `STRUCTURE_JSON.md` à la base Contexte ; valider le déplacement par appui sur le nouveau trait et l'aperçu des reports
 - [x] Tester la V023 / V023a / V023b : validées ; lancer la V024 (ouvertures) et répondre aux questions de cadrage (une ouverture par côté de case, plusieurs cases possibles ; fenêtres et coulissantes à prévoir ; arc de battant facultatif ; ouvertures visuelles ; report à la demande) ; valider le CSS dédié et mes propositions
 - [x] Tester la V023a : aucun bug ; « Très grands » pieds trop grands à l'écran → demander que tout meuble non « Haut » tienne entièrement à l'écran (corps plat acceptable pour les tables)
@@ -56,6 +57,15 @@
 - [x] Valider le jalon 4 (recherche) : testé longuement sur GitHub, aucun bug ; améliorations ergonomiques notées pour le jalon 6 bis
 
 ## À faire maintenant
+
+- [ ] **Enregistrer les fichiers de la V025a** (archive `V025a.zip`, liste dans `liste_fichiers_V025a.txt`) : **nouveau** `tests/test_jalon16bis.py` ; **remplacés** `sw.js` (**racine**), `js/config.js`, `js/ui/views/openings.js` et les trois `.md`. Tout le reste est inchangé. Vérifier que la version affichée est `V025a` (sinon Réglages › « Rechercher une mise à jour » puis « Mettre à jour »), puis mettre à jour la base `Contexte`.
+- [ ] **Tester la V025a** (écran déplié **et** replié) :
+  1. **Uniformité** : dans le plan du logement, placer des fenêtres contre le cadre et d'autres séparées du cadre par des cases : les deux lignes doivent être centrées sur le côté de la case, de la même façon dans les deux cas (essayer aussi une coulissante).
+  2. **Pièces** : dans le plan d'une pièce, une fenêtre devant un meuble ne doit plus empiéter sur lui (le contour du meuble reste intact).
+  3. Passages et portes : inchangés.
+- [ ] **Répondre** : le rendu des fenêtres vous convient-il ? Le décalage vers le mur dans les pièces (3 px) est-il suffisant, ou faut-il décaler davantage ? Souhaitez-vous enchaîner sur les **catégories** (V026) ?
+
+### (historique) À faire à la V025
 
 - [ ] **Enregistrer les fichiers de la V025** (archive `V025.zip`, liste dans `liste_fichiers_V025.txt`) : **nouveau** `tests/test_jalon16.py` ; **remplacés** `sw.js` (**racine**), `js/config.js`, `js/features/openings.js`, `js/ui/views/openings.js`, `js/ui/views/furniture.js`, `css/openings.css`, `tests/test_jalon15.py` (adapté au panneau compact) et les quatre `.md` (dont `STRUCTURE_JSON.md`). Tout le reste est inchangé (`index.html` aussi : aucun nouveau fichier). Vérifier que la version affichée est `V025` (sinon Réglages › « Rechercher une mise à jour » puis « Mettre à jour »), puis mettre à jour la base `Contexte`.
 - [ ] **Exporter une sauvegarde** de vos vraies données avant d'essayer (précaution habituelle).
@@ -251,3 +261,4 @@
 | V023b | 27/11/2026 01:20 | Correctif jalon 14 : meubles non « Haut » entièrement visibles à l'écran ; mêmes fichiers que la V023a |
 | V024 | 28/11/2026 10:30 | Jalon 15 : ouvertures (passages, portes) sur les plans, report logement ↔ pièce ; fichiers à enregistrer, tests, base Contexte à mettre à jour |
 | V025 | 29/11/2026 12:00 | Jalon 16 : ouvertures — panneau compact, fenêtres et coulissantes, déplacer, aperçu des reports ; `STRUCTURE_JSON.md` ; fichiers à enregistrer, tests, base Contexte à mettre à jour |
+| V025a | 30/11/2026 10:00 | Correctif : dessin des fenêtres et coulissantes ; fichiers à enregistrer, tests, base Contexte à mettre à jour |

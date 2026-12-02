@@ -1,8 +1,8 @@
 /*
   js/ui/views/furniture.js — Application « Rangement »
-  Version : V024
-  Horodatage : 2026-11-28 10:30 (heure de Paris)
-  Résumé : V024 : mode « Ouvertures » du plan (traits tactiles, panneau de réglage, dessin des ouvertures).
+  Version : V025
+  Horodatage : 2026-11-29 12:00 (heure de Paris)
+  Résumé : V025 : déplacement d'une ouverture (état « moving »), panneau des ouvertures compact.
 */
 (function () {
   'use strict';
@@ -25,6 +25,7 @@
   var message = null;     // refus à afficher une fois
   var openMode = false;   // V024 : mode « Ouvertures » (portes, passages) du plan en modification
   var selOpening = null;  // V024 : ouverture sélectionnée
+  var moving = false;     // V025 : l'ouverture sélectionnée attend son nouveau trait
   var uid = 0;
   var OPENINGS_HELP = [
     'Touchez un trait entre deux cases (ou le bord du plan) pour y cr\u00e9er une ouverture, ou pour choisir celle \u00e0 modifier.',
@@ -57,6 +58,7 @@
     selected = null;
     openMode = false;
     selOpening = null;
+    moving = false;
     R.storage.setAux(viewKey(scope), next);
     R.events.emit('view:changed', {});
   }
@@ -99,6 +101,7 @@
     message = null;
     openMode = false;
     selOpening = null;
+    moving = false;
     R.events.emit('view:changed', {});
   }
 
@@ -115,7 +118,7 @@
     return viewButton({
       id: 'plan-openings', icon: 'door', label: 'Ouvertures', pressed: openMode,
       title: openMode ? 'Revenir à la disposition des cases' : 'Placer des portes et des passages',
-      onclick: function () { openMode = !openMode; selOpening = null; selected = null; message = null; R.events.emit('view:changed', {}); }
+      onclick: function () { openMode = !openMode; selOpening = null; moving = false; selected = null; message = null; R.events.emit('view:changed', {}); }
     });
   }
 
@@ -512,9 +515,12 @@
     var frameNode = el('div', { class: 'furn-frame' + (planLike ? ' furn-frame--plan' : '') }, frame);
     wrap.appendChild(frameNode);
     wrap.setAttribute('data-opn', opnOn ? 'true' : 'false');
+    wrap.setAttribute('data-moving', opnOn && moving && selOpening ? 'true' : 'false');
     var opnCfg = {
       id: shownId, active: opnOn, selected: opnOn ? selOpening : null,
-      select: function (id) { selOpening = id; R.events.emit('view:changed', {}); },
+      moving: opnOn && moving && !!selOpening,
+      select: function (id) { selOpening = id; moving = false; R.events.emit('view:changed', {}); },
+      setMoving: function (b) { moving = !!b; R.events.emit('view:changed', {}); },
       fail: function (msg) { message = msg; R.events.emit('view:changed', {}); },
       end: endEditing
     };
@@ -576,7 +582,7 @@
   function createPlan(id) { return create(id || R.features.furniture.ROOT); }
 
   // Un changement d'écran referme le placement et oublie le niveau inférieur ouvert (ils ne doivent pas suivre d'un meuble ou d'un plan à l'autre).
-  R.events.on('route:changed', function () { editing = false; selected = null; message = null; openMode = false; selOpening = null; });
+  R.events.on('route:changed', function () { editing = false; selected = null; message = null; openMode = false; selOpening = null; moving = false; });
 
   R.ns('ui.views').furniture = { create: create, createPlan: createPlan, switcher: switcher, zoomButton: zoomButton, editButton: editButton, helpButton: helpButton, openingsButton: openingsButton, isOpeningMode: function () { return editing && openMode; }, openGrid: openGrid, isEditing: function () { return editing; }, mode: mode, setMode: setMode };
 })();

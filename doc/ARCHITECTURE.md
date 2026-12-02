@@ -1,14 +1,14 @@
 <!--
   ARCHITECTURE.md — Application « Rangement »
-  Version : V025
-  Horodatage : 2026-11-29 12:00 (heure de Paris)
-  Résumé : V025 (jalon 16) : ouvertures — déplacer une ouverture, fenêtres et portes coulissantes dans l'interface, panneau compact, aperçu de la position d'un report. V024 validée.
+  Version : V025a
+  Horodatage : 2026-11-30 10:00 (heure de Paris)
+  Résumé : V025a (correctif) : fenêtres et coulissantes centrées sur le côté de la case concernée, sans mordre sur les meubles d'un plan de pièce. V025 : déplacer, fenêtres, coulissantes, panneau compact, aperçu des reports.
 -->
 
-# ARCHITECTURE — Rangement `V025`
+# ARCHITECTURE — Rangement `V025a`
 
-> Dernière mise à jour : 29/11/2026 12:00 (Paris) — **V025** (jalon 16 : ouvertures, suite ; **V024 validée**)
-> Statut : **jalon 16 livré (V025)** : on peut **déplacer** une ouverture (bouton « Déplacer » puis appui sur le nouveau trait) ; **fenêtres** et **portes coulissantes** proposées dans la liste des types (Passage, Porte, Fenêtre, Coulissante) ; panneau de réglage **compact** (3 rangées au plus sur écran replié) ; la confirmation d'un report indique la **position obtenue** (« mur de droite, ligne 2 sur 3 »). *Précédemment :* **jalon 15 livré (V024)** : **jalon 15 livré (V024)** : portes et passages entre cases contiguës, dessinés sur le plan du logement et sur les plans des pièces (coupure du contour + arc de battant facultatif d'un seul côté), mode « Ouvertures » du plan en modification, report logement ↔ pièce à la demande. *Précédemment :* **jalon 14 livré (V023)** : liste « Pieds » = Sans / Petits / Grands / Très grands ; grands pieds = moitié de la hauteur totale (pieds compris, donc pieds = cadre), très grands = 75 % ; la bande « Dessous » se place entre les pieds. Jalon 13 (V022) : plus de carré de surbrillance au toucher sur les boutons ; boutons du détail (écran déplié) réunis dans **un seul conteneur** à fin filet transparent ; flèches de niveau **circulaires** ; bouton réduire / élargir le volet **bleu #043BB2** et aussi haut que « Logement » ; nouvelle icône « Actions » (éclair dans un carré) ; **pictogrammes devant les commandes des menus** ; marge de 16 px de plus sous le contenu (barre des tâches du téléphone). Jalons 1 à 12 livrés et validés.
+> Dernière mise à jour : 30/11/2026 10:00 (Paris) — **V025a** (correctif du jalon 16 ; **V024 validée**)
+> Statut : **V025a** : le dessin des **fenêtres** et des **portes coulissantes** est centré sur le côté de la case concernée (même rendu contre le cadre ou entre deux cases) et, dans un plan de pièce, ne mord plus sur les meubles. *Précédemment (V025) :* **jalon 16 livré (V025)** : on peut **déplacer** une ouverture (bouton « Déplacer » puis appui sur le nouveau trait) ; **fenêtres** et **portes coulissantes** proposées dans la liste des types (Passage, Porte, Fenêtre, Coulissante) ; panneau de réglage **compact** (3 rangées au plus sur écran replié) ; la confirmation d'un report indique la **position obtenue** (« mur de droite, ligne 2 sur 3 »). *Précédemment :* **jalon 15 livré (V024)** : **jalon 15 livré (V024)** : portes et passages entre cases contiguës, dessinés sur le plan du logement et sur les plans des pièces (coupure du contour + arc de battant facultatif d'un seul côté), mode « Ouvertures » du plan en modification, report logement ↔ pièce à la demande. *Précédemment :* **jalon 14 livré (V023)** : liste « Pieds » = Sans / Petits / Grands / Très grands ; grands pieds = moitié de la hauteur totale (pieds compris, donc pieds = cadre), très grands = 75 % ; la bande « Dessous » se place entre les pieds. Jalon 13 (V022) : plus de carré de surbrillance au toucher sur les boutons ; boutons du détail (écran déplié) réunis dans **un seul conteneur** à fin filet transparent ; flèches de niveau **circulaires** ; bouton réduire / élargir le volet **bleu #043BB2** et aussi haut que « Logement » ; nouvelle icône « Actions » (éclair dans un carré) ; **pictogrammes devant les commandes des menus** ; marge de 16 px de plus sous le contenu (barre des tâches du téléphone). Jalons 1 à 12 livrés et validés.
 
 ## 1. Principes directeurs
 
@@ -46,6 +46,7 @@
 │   ├── test_jalon9_3.py       Tests Playwright/Chromium : ℹ️ et info-bulle, libellé de catégorie tronqué + chevron, menu déroulant « Actions », Liste / Plan dans l'en-tête figé
 │   ├── test_jalon9_3bis.py    Tests Playwright/Chromium (V017) : bandeau de niveau = « Ouvrir », bandeau masqué sur les cases étroites, Vue graphique à tous les niveaux
 │   ├── test_jalon9_4.py       Tests Playwright/Chromium (V018) : plan en vue d'accueil, boutons flottants Liste / Plan et Agrandir, arborescence à trois états
+│   ├── test_jalon16bis.py     Tests Playwright/Chromium (V025a) : fenêtres et coulissantes centrées sur le côté de la case, sans toucher un meuble
 │   ├── test_jalon16.py        Tests Playwright/Chromium (V025) : déplacement d'une ouverture (API et interface), types fenêtre / coulissante, aperçu de la position d'un report, panneau compact sur écran replié
 │   ├── test_jalon15.py        Tests Playwright/Chromium (V024) : modèle des ouvertures, API, dessin (coupure, arc, fenêtre), mode « Ouvertures », ouvertures d'une pièce, report logement ↔ pièce (proportionnel), sauvegarde, écran replié
 │   ├── test_jalon14.py        Tests Playwright/Chromium (V023) : pieds Sans / Petits / Grands / Très grands, migration de l'ancienne valeur « avec », bande « Dessous » entre les grands pieds, ajout d'emplacements et d'objets, redimensionnement
@@ -445,6 +446,13 @@ Si `localStorage` est indisponible, `storage.js` bascule en mémoire et l'appli 
 - **Panneau compact** : trois rangées au plus (texte court « Pièce ↔ Pièce » + Supprimer + Terminer ; type + arc + charnière ; longueur − / + + Déplacer + Reporter…) ; libellés courts (« Arc droite », « Charn. haut », « Long. 2 », « Reporter… » avec nom complet en `aria-label`). Environ 150 px de haut sur écran replié (au lieu de 240).
 - **Aperçu d'un report** : la boîte de confirmation indique pour chaque pièce visée la **position obtenue** (mur et ligne / colonne sur le nombre de lignes / colonnes de sa grille).
 
+### Correctif V025a — dessin des fenêtres et coulissantes
+
+- **Case concernée** : pour une fenêtre ou une coulissante, la case concernée est celle qui existe d'un seul côté du trait (contre le cadre : la case du bord de la grille). Si les deux côtés (ou aucun) ont une case, le dessin est centré sur l'espace qui les sépare, comme avant.
+- **Plan du logement** : les deux lignes parallèles sont **centrées sur le côté de la case** (son contour), que le trait touche le cadre ou qu'il soit séparé du cadre par d'autres cases ; le contour de la case est coupé sous la fenêtre (et le cadre, si le trait est au bord) ; deux petits montants relient les deux lignes.
+- **Plan d'une pièce** : les cases sont des meubles : ni le contour d'un meuble ni son intérieur ne sont touchés ; les deux lignes sont décalées de 3 px vers le mur, hors de la case, et seule la zone du mur (cadre et marge) est effacée.
+- Les passages et les portes (coupure du contour, arc de battant) sont inchangés.
+
 ### 5.1 Diagnostic de démarrage
 
 Un petit script **en ligne** dans `index.html` (donc indépendant des fichiers `.js`) affiche à l'écran, dans un bandeau rouge, tout fichier introuvable et toute erreur JavaScript. Au démarrage, `main.js` vérifie en plus que chaque module attendu est présent et nomme le fichier manquant (tableau `REQUIRED`). Quand un fichier est ajouté à l'application, il faut l'ajouter à ce tableau (c'est fait pour `icons.js`, `longpress.js`, `locations.js`, `form.js`, `dialog.js`, `location-actions.js`, `items.js`, `item-actions.js`, `item.js`, `search.js` (fonction et vue), `searchbar.js`, `backup.js`, `settings.js`, `pwa.js`, `detailbar.js`, `contextmenu.js`, `bubble.js`, `treerail.js` et `furniture.js` (fonction et vue)).
@@ -517,3 +525,4 @@ Le service worker est une source classique de bugs (ancienne version qui reste e
 | V023b | 27/11/2026 01:20 | Correctif jalon 14 : les meubles dont les proportions ne sont pas « Haut » tiennent entièrement à l'écran (corps aplati si besoin, jusqu'à 40 px par ligne avec de grands pieds) |
 | V024 | 28/11/2026 10:30 | Jalon 15 : V023 / V023a / V023b validées ; ouvertures (passages, portes) sur les plans du logement et des pièces, mode « Ouvertures », arc de battant facultatif, report proportionnel logement ↔ pièce à la demande (`css/openings.css`, `features/openings.js`, `ui/views/openings.js`) |
 | V025 | 29/11/2026 12:00 | Jalon 16 : V024 validée ; ouvertures — déplacer une ouverture, fenêtres et portes coulissantes dans l'interface, panneau compact, aperçu de la position d'un report ; `STRUCTURE_JSON.md` mis à jour (plan, géométrie, ouvertures) |
+| V025a | 30/11/2026 10:00 | Correctif : fenêtres et coulissantes centrées sur le côté de la case concernée (contre le cadre ou entre deux cases), sans mordre sur les meubles d'un plan de pièce |

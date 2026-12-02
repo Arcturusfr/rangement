@@ -1,15 +1,23 @@
 <!--
   roadmap-et-avancement.md — Application « Rangement »
-  Version : V025
-  Horodatage : 2026-11-29 12:00 (heure de Paris)
-  Résumé : V025 (jalon 16) : ouvertures — déplacer, fenêtres, coulissantes, panneau compact, aperçu des reports ; V024 validée ; prochaines étapes : catégories.
+  Version : V025a
+  Horodatage : 2026-11-30 10:00 (heure de Paris)
+  Résumé : V025a (correctif) : dessin des fenêtres et coulissantes ; V025 (jalon 16) : ouvertures — déplacer, fenêtres, coulissantes, panneau compact, aperçu des reports ; prochaines étapes : catégories.
 -->
 
-# Roadmap et avancement — Rangement `V025`
+# Roadmap et avancement — Rangement `V025a`
 
-> Dernière mise à jour : 29/11/2026 12:00 (Paris) — **V025**
+> Dernière mise à jour : 30/11/2026 10:00 (Paris) — **V025a**
 
 ## État actuel
+
+- **V025 testée** : création, modification et déplacement des fenêtres (et des autres ouvertures) fonctionnent ; `STRUCTURE_JSON.md` validé ; choix et lisibilité OK. **Correctif V025a**, deux remarques de l'utilisateur :
+  - **Uniformité** : le dessin d'une fenêtre ne dépend plus de sa place : les deux lignes parallèles sont **centrées sur le côté de la case concernée**, que le trait touche le cadre du plan ou qu'il en soit séparé par des cases (idem coulissantes).
+  - **Plans de pièces** : une fenêtre ne mord plus sur les meubles posés devant elle (lignes décalées de 3 px vers le mur, contour du meuble intact).
+  - Tests Playwright/Chromium : **1595 tests** (1578 + **17 pour la V025a, `test_jalon16bis.py`**), 0 échec ; aucun ancien test modifié.
+  - En attente : **validation de la V025a par l'utilisateur** (voir `ToDo_Utilisateur.md`) ; puis **catégories** (V026).
+
+### (historique) État à la V025
 
 - **V024 validée** (« on dirait un vrai plan » ; arc, création fluide, report OK avec un peu d'habitude). **Jalon 16 livré (V025)**, d'après ses réponses :
   - **Panneau compact** : trois rangées au plus (≈ 150 px au lieu de 240 sur écran replié) ; libellés courts.
@@ -386,3 +394,4 @@ Légende : ⬜ à faire · 🟦 en cours · ✅ terminé
 | V023b | 27/11/2026 01:20 | Correctif jalon 14 : meubles non « Haut » entièrement visibles à l'écran (corps aplati) ; 89 tests dédiés, 1397 au total |
 | V024 | 28/11/2026 10:30 | V023 / V023a / V023b validées ; jalon 15 livré : ouvertures (passages, portes) sur les plans, report logement ↔ pièce à la demande (132 tests dédiés, 1529 au total) |
 | V025 | 29/11/2026 12:00 | V024 validée ; jalon 16 livré : panneau compact, fenêtres et coulissantes, déplacer une ouverture, aperçu des reports (49 tests dédiés, 1578 au total) |
+| V025a | 30/11/2026 10:00 | Correctif : fenêtres et coulissantes centrées sur le côté de la case concernée, sans mordre sur les meubles (17 tests dédiés, 1595 au total) |
