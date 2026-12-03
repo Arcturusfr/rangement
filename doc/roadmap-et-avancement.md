@@ -1,15 +1,23 @@
 <!--
   roadmap-et-avancement.md — Application « Rangement »
-  Version : V025a
-  Horodatage : 2026-11-30 10:00 (heure de Paris)
-  Résumé : V025a (correctif) : dessin des fenêtres et coulissantes ; V025 (jalon 16) : ouvertures — déplacer, fenêtres, coulissantes, panneau compact, aperçu des reports ; prochaines étapes : catégories.
+  Version : V025b
+  Horodatage : 2026-11-30 22:00 (heure de Paris)
+  Résumé : V025b (correctif) : fenêtres — cadre intact, jeu autour des meubles ; V025a : centrage ; V025 (jalon 16) : ouvertures — déplacer, fenêtres, coulissantes, panneau compact ; prochaines étapes : catégories.
 -->
 
-# Roadmap et avancement — Rangement `V025a`
+# Roadmap et avancement — Rangement `V025b`
 
-> Dernière mise à jour : 30/11/2026 10:00 (Paris) — **V025a**
+> Dernière mise à jour : 30/11/2026 22:00 (Paris) — **V025b**
 
 ## État actuel
+
+- **V025a testée** : position des fenêtres correcte dans le plan du logement ; deux remarques. **Correctif V025b** :
+  - **Cadre intact** : le cadre du plan est un encadrement et non un mur extérieur : une fenêtre (ou une coulissante) ne l'interrompt plus. *(Les passages et les portes sur le bord coupent toujours le cadre : à confirmer avec l'utilisateur.)*
+  - **Plans de pièces** : les deux lignes sont maintenant centrées dans la marge entre le cadre et le meuble (au moins 1 px de jeu de chaque côté) : elles ne touchent plus le côté des meubles.
+  - Tests Playwright/Chromium : **1598 tests** (1595 + 3 pour la V025b dans `test_jalon16bis.py`), 0 échec ; `test_jalon15.py` et `test_jalon16.py` : une vérification adaptée chacun (la fenêtre du bord n'interrompt plus le cadre).
+  - En attente : **validation de la V025b par l'utilisateur** ; puis **catégories** (V026).
+
+### (historique) État à la V025a
 
 - **V025 testée** : création, modification et déplacement des fenêtres (et des autres ouvertures) fonctionnent ; `STRUCTURE_JSON.md` validé ; choix et lisibilité OK. **Correctif V025a**, deux remarques de l'utilisateur :
   - **Uniformité** : le dessin d'une fenêtre ne dépend plus de sa place : les deux lignes parallèles sont **centrées sur le côté de la case concernée**, que le trait touche le cadre du plan ou qu'il en soit séparé par des cases (idem coulissantes).
@@ -395,3 +403,4 @@ Légende : ⬜ à faire · 🟦 en cours · ✅ terminé
 | V024 | 28/11/2026 10:30 | V023 / V023a / V023b validées ; jalon 15 livré : ouvertures (passages, portes) sur les plans, report logement ↔ pièce à la demande (132 tests dédiés, 1529 au total) |
 | V025 | 29/11/2026 12:00 | V024 validée ; jalon 16 livré : panneau compact, fenêtres et coulissantes, déplacer une ouverture, aperçu des reports (49 tests dédiés, 1578 au total) |
 | V025a | 30/11/2026 10:00 | Correctif : fenêtres et coulissantes centrées sur le côté de la case concernée, sans mordre sur les meubles (17 tests dédiés, 1595 au total) |
+| V025b | 30/11/2026 22:00 | Correctif : fenêtres — cadre du plan intact, lignes centrées dans la marge dans les pièces (3 tests de plus, 1598 au total) |

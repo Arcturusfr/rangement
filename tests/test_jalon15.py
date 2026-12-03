@@ -1,7 +1,7 @@
 # tests/test_jalon15.py — Application « Rangement »
-# Version : V025
-# Horodatage : 2026-11-29 12:00 (heure de Paris)
-# Résumé : jalon 15 (V024), adapté au panneau compact de la V025 (type en liste, libellés courts) ; parcours inchangés.
+# Version : V025b
+# Horodatage : 2026-11-30 22:00 (heure de Paris)
+# Résumé : jalon 15 (V024), adapté au panneau compact de la V025 (type en liste, libellés courts) ; parcours inchangés. V025b : la fenêtre du bord n'interrompt plus le cadre.
 #
 # Lancement (depuis la racine du projet) :  python3 tests/test_jalon15.py
 # Nécessite : pip install playwright  puis  playwright install chromium
@@ -190,7 +190,7 @@ def scenario_draw(browser, base):
     check("dessin | arc dessiné dans la case du Séjour seulement", arc["y"] >= sj[2] - 10 and arc["y"] + arc["height"] <= sj[4] + 4, (arc, sj))
     fb = page.locator(".opn-open[data-kind='fenetre'] .opn-break").bounding_box()
     body = page.locator(".furn-body").bounding_box()
-    check("dessin | l'ouverture du bord extérieur traverse le cadre du plan", fb["x"] + fb["width"] >= body["x"] + body["width"] - 1 and fb["x"] < body["x"] + body["width"] - 8, (fb, body))
+    check("dessin | la fenêtre du bord extérieur n'interrompt pas le cadre du plan (V025b)", fb["x"] + fb["width"] <= body["x"] + body["width"] - 8 + 0.5, (fb, body))
     check("dessin | hors modification, rien d'interactif (pas de traits tactiles)", page.locator(".opn-hit").count() == 0 and js(page, "getComputedStyle(document.querySelector('.opn-layer')).pointerEvents") == "none")
     # un appui sur une case continue d'ouvrir l'emplacement
     page.locator(".furn-cell", has_text="Séjour").locator(".furn-open").click()

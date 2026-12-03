@@ -1,7 +1,7 @@
 # tests/test_jalon16bis.py — Application « Rangement »
-# Version : V025a
-# Horodatage : 2026-11-30 10:00 (heure de Paris)
-# Résumé : correctif V025a : fenêtres et coulissantes centrées sur le côté de la case concernée (contre le cadre ou entre deux cases), sans mordre sur les meubles d'un plan de pièce.
+# Version : V025b
+# Horodatage : 2026-11-30 22:00 (heure de Paris)
+# Résumé : correctifs V025a / V025b : fenêtres et coulissantes centrées sur le côté de la case concernée (contre le cadre ou entre deux cases), cadre du plan jamais interrompu, lignes sans toucher les meubles ni le cadre dans un plan de pièce.
 #
 # Lancement (depuis la racine du projet) :  python3 tests/test_jalon16bis.py
 # Nécessite : pip install playwright  puis  playwright install chromium
@@ -98,6 +98,10 @@ def scenario_plan(browser, base):
     gl, gr = glass(page, lft["id"]), glass(page, rgt["id"])
     body = js(page, "(function(){var g=document.querySelector('.furn-grid[data-zone=body]').getBoundingClientRect(); return [g.left,g.top,g.right,g.bottom];})()")
     check("plan | bords gauche et droit : lignes centrées sur le bord de la grille", abs((gl[0][0] + gl[1][2]) / 2 - body[0]) <= 1 and abs((gr[0][0] + gr[1][2]) / 2 - body[2]) <= 1, (gl, gr, body))
+    body_box = page.locator(".furn-body").bounding_box()
+    br_top = page.locator(".opn-open[data-op=\"%s\"] .opn-break" % ext["id"]).bounding_box()
+    br_right = page.locator(".opn-open[data-op=\"%s\"] .opn-break" % rgt["id"]).bounding_box()
+    check("plan | le cadre du plan n'est pas interrompu par une fenêtre (haut et droite)", br_top["y"] >= body_box["y"] + 8 - 0.5 and br_right["x"] + br_right["width"] <= body_box["x"] + body_box["width"] - 8 + 0.5, (br_top, br_right, body_box))
     check("plan | les ouvertures de type porte ne changent pas (coupure + arc)", js(page, "%s.create(%s, {o:'v', col:2, row:2, swing:'b'}).ok" % (O, RT)) is True)
     check("plan | données valides", js(page, "Rangement.models.validateData(JSON.parse(localStorage.getItem('rangement.data'))).ok"))
     check("plan | aucune erreur console", not errors, errors)
@@ -122,6 +126,9 @@ def scenario_room(browser, base):
     check("pièce | fenêtre à gauche d'un meuble : les deux lignes restent hors de la case", max(gl[0][2], gl[1][2]) <= meuble[0] + 0.5, (gl, meuble))
     br = js(page, '''(function(){var r=document.querySelector(\'.opn-open[data-op="%s"] .opn-break\').getBoundingClientRect(); return [r.left,r.top,r.right,r.bottom];})()''' % top["id"])
     check("pièce | la coupure n'entame pas le contour du meuble", br[3] <= meuble[1] + 0.5, (br, meuble))
+    body_top = js(page, "document.querySelector('.furn-body').getBoundingClientRect().top")
+    check("pièce | les lignes ne touchent pas le côté du meuble (au moins 1 px de jeu)", max(gt[0][3], gt[1][3]) <= meuble[1] - 1 and max(gl[0][2], gl[1][2]) <= meuble[0] - 1, (gt, gl, meuble))
+    check("pièce | les lignes ne touchent pas le cadre (au moins 1 px de jeu)", min(gt[0][1], gt[1][1]) >= body_top + 4 + 1 and br[1] >= body_top + 4 - 0.5, (gt, br, body_top))
     check("pièce | les deux lignes restent dans la zone du mur (cadre et marge), pas au-delà du cadre", min(gt[0][1], gt[1][1]) >= js(page, "document.querySelector('.furn-body').getBoundingClientRect().top") - 1)
     gf = glass(page, far["id"])
     check("pièce | sans meuble devant, la coulissante est dessinée comme la fenêtre (même décalage vers l'extérieur)", abs((gf[0][1] + gf[1][3]) / 2 - js(page, "document.querySelector('.furn-grid[data-zone=body]').getBoundingClientRect().bottom")) <= 6)

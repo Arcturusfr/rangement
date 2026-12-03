@@ -1,16 +1,17 @@
 <!--
   ToDo_Utilisateur.md — Application « Rangement »
-  Version : V025a
-  Horodatage : 2026-11-30 10:00 (heure de Paris)
-  Résumé : V025a (correctif des fenêtres) — fichiers à enregistrer et à tester.
+  Version : V025b
+  Horodatage : 2026-11-30 22:00 (heure de Paris)
+  Résumé : V025b (cadre et fenêtres dans les pièces) — fichiers à enregistrer et à tester.
 -->
 
-# ToDo Utilisateur — Rangement `V025a`
+# ToDo Utilisateur — Rangement `V025b`
 
-> Dernière mise à jour : 30/11/2026 10:00 (Paris) — **V025a**
+> Dernière mise à jour : 30/11/2026 22:00 (Paris) — **V025b**
 
 ## Fait
 
+- [x] Tester la V025a : position des fenêtres correcte dans le plan du logement ; signaler que le cadre ne doit pas être interrompu et que, dans les pièces, les lignes touchent le côté des meubles
 - [x] Tester la V025 : création, modification et déplacement des ouvertures (fenêtres comprises) OK, tout est lisible, `STRUCTURE_JSON.md` convient ; signaler deux défauts de dessin des fenêtres (affichage différent contre le cadre / entre deux cases ; débordement sur les meubles dans les pièces)
 - [x] Tester la V024 : aucun bug, « on dirait un vrai plan » ; répondre aux questions (panneau trop haut sur écran replié ; arc OK ; report OK ; déplacer et modifier une ouverture ; fenêtres et coulissantes dans l'interface) ; ajouter `css/base.css` et `STRUCTURE_JSON.md` à la base Contexte ; valider le déplacement par appui sur le nouveau trait et l'aperçu des reports
 - [x] Tester la V023 / V023a / V023b : validées ; lancer la V024 (ouvertures) et répondre aux questions de cadrage (une ouverture par côté de case, plusieurs cases possibles ; fenêtres et coulissantes à prévoir ; arc de battant facultatif ; ouvertures visuelles ; report à la demande) ; valider le CSS dédié et mes propositions
@@ -57,6 +58,12 @@
 - [x] Valider le jalon 4 (recherche) : testé longuement sur GitHub, aucun bug ; améliorations ergonomiques notées pour le jalon 6 bis
 
 ## À faire maintenant
+
+- [ ] **Enregistrer les fichiers de la V025b** (archive `V025b.zip`, liste dans `liste_fichiers_V025b.txt`) : **remplacés** `sw.js` (**racine**), `js/config.js`, `js/ui/views/openings.js`, `tests/test_jalon15.py`, `tests/test_jalon16.py`, `tests/test_jalon16bis.py` et les trois `.md`. Tout le reste est inchangé. Vérifier que la version affichée est `V025b`, puis mettre à jour la base `Contexte`.
+- [ ] **Tester la V025b** : (1) plan du logement : une fenêtre sur le bord ne coupe plus le cadre ; (2) plan d'une pièce : les deux lignes sont dans la marge, sans toucher le cadre ni le côté d'un meuble (essayer devant un meuble, à gauche d'un meuble, et une coulissante).
+- [ ] **Répondre** : les **passages et portes** sur le bord du plan doivent-ils aussi laisser le cadre intact (aujourd'hui ils le coupent) ? Souhaitez-vous enchaîner sur les **catégories** (V026) ?
+
+### (historique) À faire à la V025a
 
 - [ ] **Enregistrer les fichiers de la V025a** (archive `V025a.zip`, liste dans `liste_fichiers_V025a.txt`) : **nouveau** `tests/test_jalon16bis.py` ; **remplacés** `sw.js` (**racine**), `js/config.js`, `js/ui/views/openings.js` et les trois `.md`. Tout le reste est inchangé. Vérifier que la version affichée est `V025a` (sinon Réglages › « Rechercher une mise à jour » puis « Mettre à jour »), puis mettre à jour la base `Contexte`.
 - [ ] **Tester la V025a** (écran déplié **et** replié) :
@@ -262,3 +269,4 @@
 | V024 | 28/11/2026 10:30 | Jalon 15 : ouvertures (passages, portes) sur les plans, report logement ↔ pièce ; fichiers à enregistrer, tests, base Contexte à mettre à jour |
 | V025 | 29/11/2026 12:00 | Jalon 16 : ouvertures — panneau compact, fenêtres et coulissantes, déplacer, aperçu des reports ; `STRUCTURE_JSON.md` ; fichiers à enregistrer, tests, base Contexte à mettre à jour |
 | V025a | 30/11/2026 10:00 | Correctif : dessin des fenêtres et coulissantes ; fichiers à enregistrer, tests, base Contexte à mettre à jour |
+| V025b | 30/11/2026 22:00 | Correctif : cadre du plan intact autour des fenêtres, jeu autour des meubles dans les pièces ; fichiers à enregistrer, tests, base Contexte à mettre à jour |

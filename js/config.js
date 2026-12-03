@@ -1,8 +1,8 @@
 /*
   js/config.js — Application « Rangement »
-  Version : V025a
-  Horodatage : 2026-11-30 10:00 (heure de Paris)
-  Résumé : version V025a (fenêtres centrées sur le côté de la case).
+  Version : V025b
+  Horodatage : 2026-11-30 22:00 (heure de Paris)
+  Résumé : version V025b (fenêtres : cadre du plan intact).
 */
 (function () {
   'use strict';
@@ -21,7 +21,7 @@
 
   R.config = Object.freeze({
     appName: 'Rangement',
-    version: 'V025a',
+    version: 'V025b',
     dwellingName: '',          // précision affichée après « Logement » (plusieurs logements, plus tard)
     schemaVersion: 1,
     storageKey: 'rangement.data',

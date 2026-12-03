@@ -1,8 +1,8 @@
 /*
   js/ui/views/openings.js — Application « Rangement »
-  Version : V025a
-  Horodatage : 2026-11-30 10:00 (heure de Paris)
-  Résumé : V025a : fenêtres et coulissantes centrées sur le côté de la case concernée (même dessin contre le cadre ou entre deux cases) ; dans les plans de pièces, elles ne mordent plus sur les meubles.
+  Version : V025b
+  Horodatage : 2026-11-30 22:00 (heure de Paris)
+  Résumé : V025b : fenêtres et coulissantes — le cadre du plan n'est plus interrompu ; dans les plans de pièces, lignes centrées dans la marge entre le cadre et les meubles (sans toucher les meubles).
 */
 (function () {
   'use strict';
@@ -48,26 +48,31 @@
     return { pos: pos, lo: pos - gap / 2 - CELL_BORDER, hi: pos + gap / 2 + CELL_BORDER };
   }
 
-  // Fenêtres et coulissantes : centrées sur le côté de la case concernée (celle qui existe d'un côté du trait ; contre le cadre, la case du bord).
-  // info : { concerned: 'a' | 'b' | null, cut: vrai dans le plan du logement (le contour de la case est coupé ; dans un plan de pièce, un meuble n'est jamais touché) }.
-  // Renvoie { c (centre des lignes), lo, hi (bande à effacer), jlo, jhi (montants) } dans l'axe perpendiculaire au trait.
-  function crossGeom(op, m, ext, info) {
+  // Fenêtres et coulissantes : centrées sur le côté de la case concernée (celle qui existe d'un seul côté du trait ; contre le cadre, la case du bord).
+  // Le cadre du plan n'est jamais interrompu (c'est un encadrement, pas un mur).
+  // info : { concerned: 'a' | 'b' | null, cut: vrai dans le plan du logement (le contour de la case, qui est un mur, est coupé), pad: marge entre le cadre et la grille }.
+  //  - plan du logement : lignes centrées sur le côté de la case ;
+  //  - plan de pièce : lignes centrées dans l'espace libre (marge du cadre, ou espace entre deux cases), sans toucher le cadre ni un meuble.
+  // Renvoie { c (centre des lignes), gl (demi-écart des lignes), lo, hi (bande à effacer), jlo, jhi (montants) } dans l'axe perpendiculaire au trait.
+  function crossGeom(op, m, info) {
     var h = op.o === 'h';
     var e = h ? op.row : op.col;
     var n = h ? m.L : m.C, size = h ? m.H : m.W, gap = h ? m.gy : m.gx, starts = h ? m.y : m.x;
     var pos = e <= 0 ? 0 : (e >= n ? size : starts[e] - gap / 2);
     var exterior = e <= 0 || e >= n;
     var side = exterior ? (e <= 0 ? 'b' : 'a') : info.concerned;
+    var gl = info.cut ? 2.5 : 2;
     if (!side) {           // mur partagé entre deux cases (ou aucune) : centré sur l'espace qui les sépare
       var half = gap / 2 + (info.cut ? CELL_BORDER : 0);
-      return { c: pos, lo: pos - half, hi: pos + half, jlo: pos - half, jhi: pos + half };
+      return { c: pos, gl: gl, lo: pos - half, hi: pos + half, jlo: pos - half, jhi: pos + half };
     }
     var out = side === 'b' ? -1 : 1;                                       // sens qui s'éloigne de la case concernée
     var edgeOfCell = side === 'b' ? (e <= 0 ? 0 : pos + gap / 2) : (e >= n ? size : pos - gap / 2);
-    var c = edgeOfCell + out * (info.cut ? 0 : SHIFT);
+    var zone = exterior ? info.pad : gap;                                  // espace libre entre la case et le cadre (ou la case voisine)
+    var c = info.cut ? edgeOfCell : edgeOfCell + out * zone / 2;
     var inner = edgeOfCell - out * (info.cut ? CELL_BORDER : 0);
-    var outer = edgeOfCell + out * (exterior ? ext : gap / 2);
-    return { c: c, lo: Math.min(inner, outer), hi: Math.max(inner, outer), jlo: c - 3, jhi: c + 3 };
+    var outer = edgeOfCell + out * zone / 2 * (info.cut ? 1 : 2);
+    return { c: c, gl: gl, lo: Math.min(inner, outer), hi: Math.max(inner, outer), jlo: c - gl - 0.5, jhi: c + gl + 0.5 };
   }
 
   function drawOpening(g, op, m, ext, selected, info) {
@@ -80,7 +85,7 @@
     var a0 = full0 + inset, a1 = full1 - inset;
     var windowLike = op.kind === 'fenetre' || op.kind === 'coulissante';
     var ed = edge(m, op.o, e, ext);
-    var cg = windowLike ? crossGeom(op, m, ext, info) : { c: ed.pos, lo: ed.lo, hi: ed.hi, jlo: ed.lo, jhi: ed.hi };
+    var cg = windowLike ? crossGeom(op, m, info) : { c: ed.pos, lo: ed.lo, hi: ed.hi, jlo: ed.lo, jhi: ed.hi };
     var yc = cg.c;
     function P(a, c) { return h ? [a, c] : [c, a]; }
     function line(cls, p, q) { return s('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], 'class': cls }); }
@@ -90,12 +95,12 @@
     node.appendChild(line('opn-jamb', P(a0, cg.jlo), P(a0, cg.jhi)));
     node.appendChild(line('opn-jamb', P(a1, cg.jlo), P(a1, cg.jhi)));
     if (op.kind === 'fenetre') {
-      node.appendChild(line('opn-glass', P(a0, yc - 2.5), P(a1, yc - 2.5)));
-      node.appendChild(line('opn-glass', P(a0, yc + 2.5), P(a1, yc + 2.5)));
+      node.appendChild(line('opn-glass', P(a0, yc - cg.gl), P(a1, yc - cg.gl)));
+      node.appendChild(line('opn-glass', P(a0, yc + cg.gl), P(a1, yc + cg.gl)));
     } else if (op.kind === 'coulissante') {
       var mid = (a0 + a1) / 2;
-      node.appendChild(line('opn-glass', P(a0, yc - 2.5), P(mid + 3, yc - 2.5)));
-      node.appendChild(line('opn-glass', P(mid - 3, yc + 2.5), P(a1, yc + 2.5)));
+      node.appendChild(line('opn-glass', P(a0, yc - cg.gl), P(mid + 3, yc - cg.gl)));
+      node.appendChild(line('opn-glass', P(mid - 3, yc + cg.gl), P(a1, yc + cg.gl)));
     } else if (op.swing) {      // arc de battant : vantail ouvert à 90° et quart de cercle
       var w = a1 - a0;
       var dir = op.swing === 'a' ? -1 : 1;
@@ -177,7 +182,8 @@
       svg.setAttribute('height', Math.max(1, m.H));
       svg.style.left = (gr.left - br.left - body.clientLeft) + 'px';
       svg.style.top = (gr.top - br.top - body.clientTop) + 'px';
-      var ext = (parseFloat(bs.paddingLeft) || 0) + (parseFloat(bs.borderLeftWidth) || 0);
+      var pad = parseFloat(bs.paddingLeft) || 0;
+      var ext = pad + (parseFloat(bs.borderLeftWidth) || 0);
       var ops = R.features.openings.list(cfg.id);
       var g = s('g', { 'class': 'opn-ops' });
       var lay = R.features.furniture.layout(cfg.id);
@@ -194,7 +200,7 @@
         }
         return (a && !b) ? 'a' : ((b && !a) ? 'b' : null);
       }
-      ops.forEach(function (op) { drawOpening(g, op, m, ext, cfg.active && cfg.selected === op.id, { cut: cut, concerned: concerned(op) }); });
+      ops.forEach(function (op) { drawOpening(g, op, m, ext, cfg.active && cfg.selected === op.id, { cut: cut, concerned: concerned(op), pad: pad }); });
       svg.appendChild(g);
       if (cfg.active) {
         var hits = s('g', { 'class': 'opn-hits' });

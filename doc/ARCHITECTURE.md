@@ -1,14 +1,14 @@
 <!--
   ARCHITECTURE.md — Application « Rangement »
-  Version : V025a
-  Horodatage : 2026-11-30 10:00 (heure de Paris)
-  Résumé : V025a (correctif) : fenêtres et coulissantes centrées sur le côté de la case concernée, sans mordre sur les meubles d'un plan de pièce. V025 : déplacer, fenêtres, coulissantes, panneau compact, aperçu des reports.
+  Version : V025b
+  Horodatage : 2026-11-30 22:00 (heure de Paris)
+  Résumé : V025b (correctif) : fenêtres et coulissantes — cadre du plan jamais interrompu, lignes sans toucher les meubles dans un plan de pièce. V025a : centrage sur le côté de la case. V025 : déplacer, fenêtres, coulissantes, panneau compact, aperçu des reports.
 -->
 
-# ARCHITECTURE — Rangement `V025a`
+# ARCHITECTURE — Rangement `V025b`
 
-> Dernière mise à jour : 30/11/2026 10:00 (Paris) — **V025a** (correctif du jalon 16 ; **V024 validée**)
-> Statut : **V025a** : le dessin des **fenêtres** et des **portes coulissantes** est centré sur le côté de la case concernée (même rendu contre le cadre ou entre deux cases) et, dans un plan de pièce, ne mord plus sur les meubles. *Précédemment (V025) :* **jalon 16 livré (V025)** : on peut **déplacer** une ouverture (bouton « Déplacer » puis appui sur le nouveau trait) ; **fenêtres** et **portes coulissantes** proposées dans la liste des types (Passage, Porte, Fenêtre, Coulissante) ; panneau de réglage **compact** (3 rangées au plus sur écran replié) ; la confirmation d'un report indique la **position obtenue** (« mur de droite, ligne 2 sur 3 »). *Précédemment :* **jalon 15 livré (V024)** : **jalon 15 livré (V024)** : portes et passages entre cases contiguës, dessinés sur le plan du logement et sur les plans des pièces (coupure du contour + arc de battant facultatif d'un seul côté), mode « Ouvertures » du plan en modification, report logement ↔ pièce à la demande. *Précédemment :* **jalon 14 livré (V023)** : liste « Pieds » = Sans / Petits / Grands / Très grands ; grands pieds = moitié de la hauteur totale (pieds compris, donc pieds = cadre), très grands = 75 % ; la bande « Dessous » se place entre les pieds. Jalon 13 (V022) : plus de carré de surbrillance au toucher sur les boutons ; boutons du détail (écran déplié) réunis dans **un seul conteneur** à fin filet transparent ; flèches de niveau **circulaires** ; bouton réduire / élargir le volet **bleu #043BB2** et aussi haut que « Logement » ; nouvelle icône « Actions » (éclair dans un carré) ; **pictogrammes devant les commandes des menus** ; marge de 16 px de plus sous le contenu (barre des tâches du téléphone). Jalons 1 à 12 livrés et validés.
+> Dernière mise à jour : 30/11/2026 22:00 (Paris) — **V025b** (correctif du jalon 16 ; **V024 validée**)
+> Statut : **V025b** : le cadre du plan n'est plus jamais interrompu par une fenêtre ou une coulissante (c'est un encadrement, pas un mur extérieur) ; dans un plan de pièce, les deux lignes sont centrées dans l'espace libre entre le cadre et les meubles (au moins 1 px de jeu de chaque côté). *Précédemment (V025a) :* **V025a** : le dessin des **fenêtres** et des **portes coulissantes** est centré sur le côté de la case concernée (même rendu contre le cadre ou entre deux cases) et, dans un plan de pièce, ne mord plus sur les meubles. *Précédemment (V025) :* **jalon 16 livré (V025)** : on peut **déplacer** une ouverture (bouton « Déplacer » puis appui sur le nouveau trait) ; **fenêtres** et **portes coulissantes** proposées dans la liste des types (Passage, Porte, Fenêtre, Coulissante) ; panneau de réglage **compact** (3 rangées au plus sur écran replié) ; la confirmation d'un report indique la **position obtenue** (« mur de droite, ligne 2 sur 3 »). *Précédemment :* **jalon 15 livré (V024)** : **jalon 15 livré (V024)** : portes et passages entre cases contiguës, dessinés sur le plan du logement et sur les plans des pièces (coupure du contour + arc de battant facultatif d'un seul côté), mode « Ouvertures » du plan en modification, report logement ↔ pièce à la demande. *Précédemment :* **jalon 14 livré (V023)** : liste « Pieds » = Sans / Petits / Grands / Très grands ; grands pieds = moitié de la hauteur totale (pieds compris, donc pieds = cadre), très grands = 75 % ; la bande « Dessous » se place entre les pieds. Jalon 13 (V022) : plus de carré de surbrillance au toucher sur les boutons ; boutons du détail (écran déplié) réunis dans **un seul conteneur** à fin filet transparent ; flèches de niveau **circulaires** ; bouton réduire / élargir le volet **bleu #043BB2** et aussi haut que « Logement » ; nouvelle icône « Actions » (éclair dans un carré) ; **pictogrammes devant les commandes des menus** ; marge de 16 px de plus sous le contenu (barre des tâches du téléphone). Jalons 1 à 12 livrés et validés.
 
 ## 1. Principes directeurs
 
@@ -453,6 +453,12 @@ Si `localStorage` est indisponible, `storage.js` bascule en mémoire et l'appli 
 - **Plan d'une pièce** : les cases sont des meubles : ni le contour d'un meuble ni son intérieur ne sont touchés ; les deux lignes sont décalées de 3 px vers le mur, hors de la case, et seule la zone du mur (cadre et marge) est effacée.
 - Les passages et les portes (coupure du contour, arc de battant) sont inchangés.
 
+### Correctif V025b — cadre intact, jeu autour des meubles
+
+- Le **cadre** du plan (bordure du `.furn-body`) n'est **jamais interrompu** par une fenêtre ou une coulissante, qu'elle soit sur le bord extérieur ou non ; seuls les passages et les portes (contre le bord) coupent encore le cadre.
+- **Plan du logement** : lignes centrées sur le côté de la case (contour de la case coupé, cadre intact).
+- **Plan d'une pièce** : lignes (écart de 4 px) centrées dans la **marge** entre le cadre et la case (ou dans l'espace entre deux cases) : elles ne touchent ni le cadre ni un meuble. Le centrage et la coupure sont calculés dans `crossGeom()` (`ui/views/openings.js`, paramètre `pad` = marge du cadre).
+
 ### 5.1 Diagnostic de démarrage
 
 Un petit script **en ligne** dans `index.html` (donc indépendant des fichiers `.js`) affiche à l'écran, dans un bandeau rouge, tout fichier introuvable et toute erreur JavaScript. Au démarrage, `main.js` vérifie en plus que chaque module attendu est présent et nomme le fichier manquant (tableau `REQUIRED`). Quand un fichier est ajouté à l'application, il faut l'ajouter à ce tableau (c'est fait pour `icons.js`, `longpress.js`, `locations.js`, `form.js`, `dialog.js`, `location-actions.js`, `items.js`, `item-actions.js`, `item.js`, `search.js` (fonction et vue), `searchbar.js`, `backup.js`, `settings.js`, `pwa.js`, `detailbar.js`, `contextmenu.js`, `bubble.js`, `treerail.js` et `furniture.js` (fonction et vue)).
@@ -526,3 +532,4 @@ Le service worker est une source classique de bugs (ancienne version qui reste e
 | V024 | 28/11/2026 10:30 | Jalon 15 : V023 / V023a / V023b validées ; ouvertures (passages, portes) sur les plans du logement et des pièces, mode « Ouvertures », arc de battant facultatif, report proportionnel logement ↔ pièce à la demande (`css/openings.css`, `features/openings.js`, `ui/views/openings.js`) |
 | V025 | 29/11/2026 12:00 | Jalon 16 : V024 validée ; ouvertures — déplacer une ouverture, fenêtres et portes coulissantes dans l'interface, panneau compact, aperçu de la position d'un report ; `STRUCTURE_JSON.md` mis à jour (plan, géométrie, ouvertures) |
 | V025a | 30/11/2026 10:00 | Correctif : fenêtres et coulissantes centrées sur le côté de la case concernée (contre le cadre ou entre deux cases), sans mordre sur les meubles d'un plan de pièce |
+| V025b | 30/11/2026 22:00 | Correctif : cadre du plan intact autour des fenêtres et coulissantes ; dans les pièces, lignes centrées dans la marge, sans toucher le cadre ni les meubles |

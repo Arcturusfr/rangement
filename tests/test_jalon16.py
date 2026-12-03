@@ -1,7 +1,7 @@
 # tests/test_jalon16.py — Application « Rangement »
-# Version : V025
-# Horodatage : 2026-11-29 12:00 (heure de Paris)
-# Résumé : jalon 16 (V025) : déplacer une ouverture (API et appui sur le nouveau trait), fenêtres et portes coulissantes dans l'interface (liste des types), panneau compact sur écran replié, aperçu de la position dans la confirmation d'un report.
+# Version : V025b
+# Horodatage : 2026-11-30 22:00 (heure de Paris)
+# Résumé : jalon 16 (V025) : déplacer une ouverture (API et appui sur le nouveau trait), fenêtres et portes coulissantes dans l'interface (liste des types), panneau compact sur écran replié, aperçu de la position dans la confirmation d'un report. V025b : idem pour la fenêtre du bord extérieur.
 #
 # Lancement (depuis la racine du projet) :  python3 tests/test_jalon16.py
 # Nécessite : pip install playwright  puis  playwright install chromium
@@ -162,7 +162,7 @@ def scenario_types(browser, base):
     page.wait_for_function("document.querySelectorAll('.opn-open[data-kind=\"fenetre\"]').length === 2")
     ob = page.locator(".opn-open[data-kind='fenetre'] .opn-break").nth(1).bounding_box()
     body = page.locator(".furn-body").bounding_box()
-    check("fenêtre | sur le bord extérieur, elle traverse le cadre du plan", ob["y"] <= body["y"] + 2 and ob["y"] + ob["height"] > body["y"] + 8, (ob, body))
+    check("fenêtre | sur le bord extérieur, elle n'interrompt pas le cadre du plan (V025b)", ob["y"] >= body["y"] + 8 - 0.5, (ob, body))
     # sauvegarde
     text = js(page, "Rangement.features.backup.prepareExport().text")
     kinds = sorted(o["kind"] for o in json.loads(text)["plan"]["openings"])
