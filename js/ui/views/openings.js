@@ -1,8 +1,8 @@
 /*
   js/ui/views/openings.js — Application « Rangement »
-  Version : V025b
-  Horodatage : 2026-11-30 22:00 (heure de Paris)
-  Résumé : V025b : fenêtres et coulissantes — le cadre du plan n'est plus interrompu ; dans les plans de pièces, lignes centrées dans la marge entre le cadre et les meubles (sans toucher les meubles).
+  Version : V025c
+  Horodatage : 2026-12-01 10:00 (heure de Paris)
+  Résumé : V025c : plan du logement — aucune ouverture n'interrompt le cadre (simple encadrement) ; plan d'une pièce — toutes les ouvertures interrompent le cadre (murs de la pièce), fenêtres centrées sur l'épaisseur du mur.
 */
 (function () {
   'use strict';
@@ -48,11 +48,12 @@
     return { pos: pos, lo: pos - gap / 2 - CELL_BORDER, hi: pos + gap / 2 + CELL_BORDER };
   }
 
-  // Fenêtres et coulissantes : centrées sur le côté de la case concernée (celle qui existe d'un seul côté du trait ; contre le cadre, la case du bord).
-  // Le cadre du plan n'est jamais interrompu (c'est un encadrement, pas un mur).
-  // info : { concerned: 'a' | 'b' | null, cut: vrai dans le plan du logement (le contour de la case, qui est un mur, est coupé), pad: marge entre le cadre et la grille }.
-  //  - plan du logement : lignes centrées sur le côté de la case ;
-  //  - plan de pièce : lignes centrées dans l'espace libre (marge du cadre, ou espace entre deux cases), sans toucher le cadre ni un meuble.
+  // Fenêtres et coulissantes.
+  // Le cadre du plan n'a pas le même rôle selon le plan :
+  //  - plan du logement : simple encadrement, jamais interrompu ; les lignes sont centrées sur le côté de la case concernée (celle qui existe d'un seul côté du trait ; contre le cadre, la case du bord) ;
+  //  - plan d'une pièce : le cadre représente les murs de la pièce, il est interrompu ; contre le cadre, les lignes sont centrées sur l'épaisseur du mur (sans toucher un meuble) ;
+  //    entre deux cases, elles sont centrées dans l'espace libre.
+  // info : { concerned: 'a' | 'b' | null, cut: vrai dans le plan du logement (le contour de la case, qui est un mur, est coupé), pad: marge entre le cadre et la grille, wall: épaisseur du cadre }.
   // Renvoie { c (centre des lignes), gl (demi-écart des lignes), lo, hi (bande à effacer), jlo, jhi (montants) } dans l'axe perpendiculaire au trait.
   function crossGeom(op, m, info) {
     var h = op.o === 'h';
@@ -68,6 +69,10 @@
     }
     var out = side === 'b' ? -1 : 1;                                       // sens qui s'éloigne de la case concernée
     var edgeOfCell = side === 'b' ? (e <= 0 ? 0 : pos + gap / 2) : (e >= n ? size : pos - gap / 2);
+    if (exterior && !info.cut) {       // plan de pièce, contre le cadre : le mur (cadre) est interrompu, les lignes sont centrées sur son épaisseur
+      var w0 = edgeOfCell + out * info.pad, w1 = edgeOfCell + out * (info.pad + info.wall);
+      return { c: (w0 + w1) / 2, gl: gl, lo: Math.min(w0, w1), hi: Math.max(w0, w1), jlo: Math.min(w0, w1), jhi: Math.max(w0, w1) };
+    }
     var zone = exterior ? info.pad : gap;                                  // espace libre entre la case et le cadre (ou la case voisine)
     var c = info.cut ? edgeOfCell : edgeOfCell + out * zone / 2;
     var inner = edgeOfCell - out * (info.cut ? CELL_BORDER : 0);
@@ -183,11 +188,12 @@
       svg.style.left = (gr.left - br.left - body.clientLeft) + 'px';
       svg.style.top = (gr.top - br.top - body.clientTop) + 'px';
       var pad = parseFloat(bs.paddingLeft) || 0;
-      var ext = pad + (parseFloat(bs.borderLeftWidth) || 0);
+      var wall = parseFloat(bs.borderLeftWidth) || 0;
       var ops = R.features.openings.list(cfg.id);
       var g = s('g', { 'class': 'opn-ops' });
       var lay = R.features.furniture.layout(cfg.id);
       var cut = R.features.furniture.isRoot(cfg.id);      // plan du logement : les cases sont des pièces dont le contour est un mur
+      var ext = cut ? pad : pad + wall;      // plan du logement : le cadre n'est jamais interrompu ; plan d'une pièce : le cadre (murs) l'est
       function covered(col, row) {
         return lay.cells.some(function (c) { return c.zone === 'body' && col >= c.col && col < c.col + c.w && row >= c.row && row < c.row + c.h; });
       }
@@ -200,7 +206,7 @@
         }
         return (a && !b) ? 'a' : ((b && !a) ? 'b' : null);
       }
-      ops.forEach(function (op) { drawOpening(g, op, m, ext, cfg.active && cfg.selected === op.id, { cut: cut, concerned: concerned(op), pad: pad }); });
+      ops.forEach(function (op) { drawOpening(g, op, m, ext, cfg.active && cfg.selected === op.id, { cut: cut, concerned: concerned(op), pad: pad, wall: wall }); });
       svg.appendChild(g);
       if (cfg.active) {
         var hits = s('g', { 'class': 'opn-hits' });

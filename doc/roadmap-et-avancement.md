@@ -1,15 +1,23 @@
 <!--
   roadmap-et-avancement.md — Application « Rangement »
-  Version : V025b
-  Horodatage : 2026-11-30 22:00 (heure de Paris)
-  Résumé : V025b (correctif) : fenêtres — cadre intact, jeu autour des meubles ; V025a : centrage ; V025 (jalon 16) : ouvertures — déplacer, fenêtres, coulissantes, panneau compact ; prochaines étapes : catégories.
+  Version : V025c
+  Horodatage : 2026-12-01 10:00 (heure de Paris)
+  Résumé : V025c (correctif) : rôle du cadre (logement : jamais interrompu ; pièce : murs, interrompu par toutes les ouvertures) ; V025b / V025a : fenêtres ; V025 (jalon 16) : ouvertures ; prochaines étapes : catégories.
 -->
 
-# Roadmap et avancement — Rangement `V025b`
+# Roadmap et avancement — Rangement `V025c`
 
-> Dernière mise à jour : 30/11/2026 22:00 (Paris) — **V025b**
+> Dernière mise à jour : 01/12/2026 10:00 (Paris) — **V025c**
 
 ## État actuel
+
+- **V025b testée** : l'utilisateur précise que le cadre n'a pas le même rôle selon le plan. **Correctif V025c** :
+  - **Plan du logement** : le cadre est un simple encadrement ; **aucune ouverture** (passage, porte, fenêtre, coulissante) ne l'interrompt.
+  - **Plan d'une pièce** : le cadre représente les **murs** ; **toutes les ouvertures l'interrompent** ; une fenêtre y est centrée sur l'épaisseur du mur et ne touche plus les meubles (8 px de jeu).
+  - Tests Playwright/Chromium : **1605 tests** (1598 + 7 pour la V025c dans `test_jalon16bis.py`), 0 échec.
+  - En attente : **validation de la V025c par l'utilisateur** ; puis **catégories** (V026).
+
+### (historique) État à la V025b
 
 - **V025a testée** : position des fenêtres correcte dans le plan du logement ; deux remarques. **Correctif V025b** :
   - **Cadre intact** : le cadre du plan est un encadrement et non un mur extérieur : une fenêtre (ou une coulissante) ne l'interrompt plus. *(Les passages et les portes sur le bord coupent toujours le cadre : à confirmer avec l'utilisateur.)*
@@ -404,3 +412,4 @@ Légende : ⬜ à faire · 🟦 en cours · ✅ terminé
 | V025 | 29/11/2026 12:00 | V024 validée ; jalon 16 livré : panneau compact, fenêtres et coulissantes, déplacer une ouverture, aperçu des reports (49 tests dédiés, 1578 au total) |
 | V025a | 30/11/2026 10:00 | Correctif : fenêtres et coulissantes centrées sur le côté de la case concernée, sans mordre sur les meubles (17 tests dédiés, 1595 au total) |
 | V025b | 30/11/2026 22:00 | Correctif : fenêtres — cadre du plan intact, lignes centrées dans la marge dans les pièces (3 tests de plus, 1598 au total) |
+| V025c | 01/12/2026 10:00 | Correctif : rôle du cadre — logement : jamais interrompu ; pièce (murs) : interrompu par toutes les ouvertures (7 tests de plus, 1605 au total) |

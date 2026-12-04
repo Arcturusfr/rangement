@@ -1,16 +1,17 @@
 <!--
   ToDo_Utilisateur.md — Application « Rangement »
-  Version : V025b
-  Horodatage : 2026-11-30 22:00 (heure de Paris)
-  Résumé : V025b (cadre et fenêtres dans les pièces) — fichiers à enregistrer et à tester.
+  Version : V025c
+  Horodatage : 2026-12-01 10:00 (heure de Paris)
+  Résumé : V025c (cadre du logement / murs d'une pièce) — fichiers à enregistrer et à tester.
 -->
 
-# ToDo Utilisateur — Rangement `V025b`
+# ToDo Utilisateur — Rangement `V025c`
 
-> Dernière mise à jour : 30/11/2026 22:00 (Paris) — **V025b**
+> Dernière mise à jour : 01/12/2026 10:00 (Paris) — **V025c**
 
 ## Fait
 
+- [x] Tester la V025b : préciser que le cadre du logement est un simple encadrement (aucune ouverture ne doit l'interrompre) alors que le cadre d'une pièce représente ses murs (toutes les ouvertures doivent l'interrompre)
 - [x] Tester la V025a : position des fenêtres correcte dans le plan du logement ; signaler que le cadre ne doit pas être interrompu et que, dans les pièces, les lignes touchent le côté des meubles
 - [x] Tester la V025 : création, modification et déplacement des ouvertures (fenêtres comprises) OK, tout est lisible, `STRUCTURE_JSON.md` convient ; signaler deux défauts de dessin des fenêtres (affichage différent contre le cadre / entre deux cases ; débordement sur les meubles dans les pièces)
 - [x] Tester la V024 : aucun bug, « on dirait un vrai plan » ; répondre aux questions (panneau trop haut sur écran replié ; arc OK ; report OK ; déplacer et modifier une ouverture ; fenêtres et coulissantes dans l'interface) ; ajouter `css/base.css` et `STRUCTURE_JSON.md` à la base Contexte ; valider le déplacement par appui sur le nouveau trait et l'aperçu des reports
@@ -58,6 +59,14 @@
 - [x] Valider le jalon 4 (recherche) : testé longuement sur GitHub, aucun bug ; améliorations ergonomiques notées pour le jalon 6 bis
 
 ## À faire maintenant
+
+- [ ] **Enregistrer les fichiers de la V025c** (archive `V025c.zip`, liste dans `liste_fichiers_V025c.txt`) : **remplacés** `sw.js` (**racine**), `js/config.js`, `js/ui/views/openings.js`, `tests/test_jalon16bis.py` et les trois `.md`. Tout le reste est inchangé. Vérifier que la version affichée est `V025c`, puis mettre à jour la base `Contexte`.
+- [ ] **Tester la V025c** :
+  1. **Plan du logement** : passage, porte, fenêtre, coulissante contre le bord extérieur : le cadre bleu n'est jamais interrompu.
+  2. **Plan d'une pièce** : les mêmes ouvertures contre le bord interrompent le cadre (murs de la pièce) ; une fenêtre y est dessinée sur l'épaisseur du mur, loin des meubles.
+- [ ] **Répondre** : le dessin d'une fenêtre dans un mur de pièce (cadre coupé, deux lignes sur l'épaisseur du mur) vous convient-il ? Souhaitez-vous enchaîner sur les **catégories** (V026) ?
+
+### (historique) À faire à la V025b
 
 - [ ] **Enregistrer les fichiers de la V025b** (archive `V025b.zip`, liste dans `liste_fichiers_V025b.txt`) : **remplacés** `sw.js` (**racine**), `js/config.js`, `js/ui/views/openings.js`, `tests/test_jalon15.py`, `tests/test_jalon16.py`, `tests/test_jalon16bis.py` et les trois `.md`. Tout le reste est inchangé. Vérifier que la version affichée est `V025b`, puis mettre à jour la base `Contexte`.
 - [ ] **Tester la V025b** : (1) plan du logement : une fenêtre sur le bord ne coupe plus le cadre ; (2) plan d'une pièce : les deux lignes sont dans la marge, sans toucher le cadre ni le côté d'un meuble (essayer devant un meuble, à gauche d'un meuble, et une coulissante).
@@ -270,3 +279,4 @@
 | V025 | 29/11/2026 12:00 | Jalon 16 : ouvertures — panneau compact, fenêtres et coulissantes, déplacer, aperçu des reports ; `STRUCTURE_JSON.md` ; fichiers à enregistrer, tests, base Contexte à mettre à jour |
 | V025a | 30/11/2026 10:00 | Correctif : dessin des fenêtres et coulissantes ; fichiers à enregistrer, tests, base Contexte à mettre à jour |
 | V025b | 30/11/2026 22:00 | Correctif : cadre du plan intact autour des fenêtres, jeu autour des meubles dans les pièces ; fichiers à enregistrer, tests, base Contexte à mettre à jour |
+| V025c | 01/12/2026 10:00 | Correctif : cadre du logement / murs d'une pièce ; fichiers à enregistrer, tests, base Contexte à mettre à jour |
